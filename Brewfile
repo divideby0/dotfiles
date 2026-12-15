@@ -244,6 +244,7 @@ end
 if ai
   cask "claude"
   cask "chatgpt"
+  cask "superwhisper"                 # dictation
   cask "boltai"
   cask "obsidian"
   cask "notion"
@@ -271,6 +272,7 @@ end
 if cloud
   cask "google-drive"
   cask "gcloud-cli"  # Keep in brew (mise version needs sudo)
+  cask "tailscale-app"                # standalone Tailscale; sign-in and extension approval are manual
   cask "expressvpn"
   cask "viscosity"
   cask "pritunl"

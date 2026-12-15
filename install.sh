@@ -166,7 +166,7 @@ info "Installing miscellaneous configuration..."
 link_file "$DOTFILES_DIR/misc/screenrc" "$HOME/.screenrc"
 
 # =============================================================================
-# Claude Code configuration (CLAUDE.md only - settings handled by install-standalone.sh)
+# Claude Code configuration (CLAUDE.md only - settings handled by install-claude-code.sh)
 # =============================================================================
 info "Installing Claude Code configuration..."
 
@@ -178,21 +178,19 @@ link_file "$DOTFILES_DIR/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 # =============================================================================
 info "Installing editor configuration..."
 
-# Cursor
-CURSOR_USER_DIR="$HOME/Library/Application Support/Cursor/User"
-if [[ -d "$CURSOR_USER_DIR" ]]; then
-    link_file "$DOTFILES_DIR/editors/settings.json" "$CURSOR_USER_DIR/settings.json"
-else
-    warn "Cursor not found at $CURSOR_USER_DIR"
-fi
-
-# VSCode (shares same settings)
-VSCODE_USER_DIR="$HOME/Library/Application Support/Code/User"
-if [[ -d "$VSCODE_USER_DIR" ]]; then
-    link_file "$DOTFILES_DIR/editors/settings.json" "$VSCODE_USER_DIR/settings.json"
-else
-    warn "VSCode not found at $VSCODE_USER_DIR"
-fi
+# Cursor and VSCode share the same settings. An editor only creates its User
+# dir on first launch, so key off the installed app as well: right after
+# bootstrap installs the casks, neither has been opened yet.
+link_editor_settings() {
+    local name="$1" app="$2" user_dir="$3"
+    if [[ -d "$user_dir" ]] || [[ -d "$app" ]]; then
+        link_file "$DOTFILES_DIR/editors/settings.json" "$user_dir/settings.json"
+    else
+        warn "$name not installed - skipping its settings"
+    fi
+}
+link_editor_settings Cursor "/Applications/Cursor.app" "$HOME/Library/Application Support/Cursor/User"
+link_editor_settings VSCode "/Applications/Visual Studio Code.app" "$HOME/Library/Application Support/Code/User"
 
 # =============================================================================
 # Post-install checks

@@ -51,6 +51,10 @@ export ZSH_DISABLE_COMPFIX="true"
 # after it, they are never read (that needed a second, slow compinit).
 [[ -d "$HOME/.docker/completions" ]] && fpath=("$HOME/.docker/completions" $fpath)
 [[ -d /opt/homebrew/share/zsh/site-functions ]] && fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
+# Generated completions for mise-managed tools (see "Completions" below)
+_dotfiles_comp_dir="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/completions"
+[[ -d "$_dotfiles_comp_dir" ]] || mkdir -p "$_dotfiles_comp_dir"
+fpath=("$_dotfiles_comp_dir" $fpath)
 
 [[ -f "$ZSH/oh-my-zsh.sh" ]] && source "$ZSH/oh-my-zsh.sh"
 
@@ -182,55 +186,61 @@ export QLTY_INSTALL="$HOME/.qlty"
 export PATH="$QLTY_INSTALL/bin:$PATH"
 
 # =============================================================================
-# Lazy-loaded completions (only loaded on first tab-complete, not at startup)
-# Only in interactive shells - completions aren't needed in scripts/subshells
+# Completions for mise-managed tools
+#
+# Homebrew formulae ship their own completions (share/zsh/site-functions, on
+# fpath above); tools from mise do not. Each tool below writes its completion
+# file once into $_dotfiles_comp_dir, which is on fpath before compinit, so
+# Tab works from the first use and each file loads only when first used.
+# Files are refreshed weekly, in the background so startup never waits: a
+# new or updated file is picked up by the next shell. Output that is not a
+# zsh completion (#compdef) is discarded, so a tool that lacks the command
+# leaves no broken file behind.
 # =============================================================================
-if [[ -o interactive ]]; then
+typeset -gA _dotfiles_completions=(
+  argo       'argo completion zsh'
+  bun        'bun completions zsh'
+  cargo      'rustup completions zsh cargo'
+  deno       'deno completions zsh'
+  doctl      'doctl completion zsh'
+  eksctl     'eksctl completion zsh'
+  helm       'helm completion zsh'
+  just       'just --completions zsh'
+  k9s        'k9s completion zsh'
+  kind       'kind completion zsh'
+  kubectl    'kubectl completion zsh'
+  kustomize  'kustomize completion zsh'
+  mise       'mise completion zsh'
+  pnpm       'pnpm completion zsh'
+  poetry     'poetry completions zsh'
+  pulumi     'pulumi gen-completion zsh'
+  ruff       'ruff generate-shell-completion zsh'
+  rustup     'rustup completions zsh'
+  skaffold   'skaffold completion zsh'
+  stern      'stern --completion zsh'
+  tilt       'tilt completion zsh'
+  uv         'uv generate-shell-completion zsh'
+  zellij     'zellij setup --generate-completion zsh'
+)
 
-_comp_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh-completions"
-[[ -d "$_comp_cache" ]] || mkdir -p "$_comp_cache"
-
-# Define lazy completion loader
-_lazy_load_completion() {
-  local cmd=$1
-  shift  # "$@" below must be the user's args, not the command name again
-  local cache_file="$_comp_cache/_$cmd"
-
-  # Unset the stub function
-  unfunction "$cmd" 2>/dev/null
-
-  # Generate/refresh cache if needed (older than 7 days or missing)
-  if [[ ! -f "$cache_file" ]] || [[ -n $(find "$cache_file" -mtime +7 2>/dev/null) ]]; then
-    case "$cmd" in
-      kubectl)  command kubectl completion zsh > "$cache_file" 2>/dev/null ;;
-      helm)     command helm completion zsh > "$cache_file" 2>/dev/null ;;
-      k9s)      command k9s completion zsh > "$cache_file" 2>/dev/null ;;
-      gh)       command gh completion -s zsh > "$cache_file" 2>/dev/null ;;
-      docker)   command docker completion zsh > "$cache_file" 2>/dev/null ;;
-      pnpm)     command pnpm completion zsh > "$cache_file" 2>/dev/null ;;
-      uv)       command uv generate-shell-completion zsh > "$cache_file" 2>/dev/null ;;
-      ruff)     command ruff generate-shell-completion zsh > "$cache_file" 2>/dev/null ;;
-      rustup)   command rustup completions zsh > "$cache_file" 2>/dev/null ;;
-      cargo)    command rustup completions zsh cargo > "$cache_file" 2>/dev/null ;;
-      just)     command just --completions zsh > "$cache_file" 2>/dev/null ;;
-      rg)       command rg --generate complete-zsh > "$cache_file" 2>/dev/null ;;
-    esac
-  fi
-
-  # Source the completion
-  [[ -f "$cache_file" ]] && source "$cache_file"
-
-  # Run the actual command
-  command "$cmd" "$@"
+_dotfiles_refresh_completions() {
+  local tool file tmp
+  local -a fresh
+  for tool in ${(k)_dotfiles_completions}; do
+    (( $+commands[$tool] )) || continue
+    file="$_dotfiles_comp_dir/_$tool"
+    fresh=($file(N.mh-168))          # exists and modified within 7 days
+    (( $#fresh )) && continue
+    tmp=$(mktemp "$file.XXXXXX") || continue
+    if eval "${_dotfiles_completions[$tool]}" >| "$tmp" 2>/dev/null \
+        && [[ "$(head -c 8 "$tmp")" == '#compdef' ]]; then
+      mv -f "$tmp" "$file"
+    else
+      rm -f "$tmp"
+    fi
+  done
 }
-
-# Create wrapper functions that trigger lazy loading on first use
-for _cmd in kubectl helm k9s gh docker pnpm uv ruff rustup cargo just rg; do
-  eval "$_cmd() { _lazy_load_completion $_cmd \"\$@\" }"
-done
-unset _cmd
-
-fi  # end interactive-only completions
+( _dotfiles_refresh_completions ) &>/dev/null &!
 
 # Terraform (uses bashcompinit - only load if terraform exists)
 if command -v terraform &>/dev/null; then

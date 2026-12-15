@@ -149,7 +149,13 @@ if [[ -f "$OMARCHY_ZSH" ]]; then
     link_file "$DOTFILES_DIR/mise/config.toml" "$HOME/.config/mise/conf.d/dotfiles.toml"
 else
     link_file "$DOTFILES_DIR/mise/config.toml" "$HOME/.config/mise/config.toml"
-    link_file "$DOTFILES_DIR/mise/tool-versions" "$HOME/.tool-versions"
+fi
+# config.toml is the only source of pins. A ~/.tool-versions linked here by
+# an older run is a config file in $HOME, so for every directory under $HOME
+# its (older) pins took precedence over the global config.toml.
+if [[ -L "$HOME/.tool-versions" ]] && [[ "$(readlink "$HOME/.tool-versions")" == "$DOTFILES_DIR"/* ]]; then
+    rm "$HOME/.tool-versions"
+    success "Removed old ~/.tool-versions link (config.toml holds the pins)"
 fi
 
 # =============================================================================

@@ -4,9 +4,9 @@
 _dotfiles_on_omarchy=0
 [[ -f /usr/share/omarchy-zsh/shell/all ]] && _dotfiles_on_omarchy=1
 
-# Terminal and Oh My Zsh settings
-# macOS only: Linux terminals (foot, Ghostty, Alacritty) set their own TERM
-[[ "$OSTYPE" == darwin* ]] && export TERM="xterm-256color"
+# Oh My Zsh settings
+# (TERM is left to the terminal: forcing xterm-256color here also overrode
+# tmux/zellij's own TERM inside every pane.)
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME=""
 
@@ -47,6 +47,11 @@ plugins+=(
 export ZSH_COMPDUMP="${ZDOTDIR:-$HOME}/.zcompdump"
 export ZSH_DISABLE_COMPFIX="true"
 
+# Extra completion dirs go on fpath before Oh My Zsh runs compinit; added
+# after it, they are never read (that needed a second, slow compinit).
+[[ -d "$HOME/.docker/completions" ]] && fpath=("$HOME/.docker/completions" $fpath)
+[[ -d /opt/homebrew/share/zsh/site-functions ]] && fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
+
 [[ -f "$ZSH/oh-my-zsh.sh" ]] && source "$ZSH/oh-my-zsh.sh"
 
 # mise - version manager (using shims for faster startup, no per-prompt hook)
@@ -57,7 +62,13 @@ if [[ "$OS" == "Darwin" ]]; then
     _gcloud_completion_loaded=0
     _load_gcloud_completion() {
       if [[ $_gcloud_completion_loaded -eq 0 ]]; then
-        source /opt/homebrew/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/completion.zsh.inc 2>/dev/null
+        # The cask is gcloud-cli now (was google-cloud-sdk, under
+        # Caskroom/google-cloud-sdk/latest); take the first copy found.
+        local f
+        for f in /opt/homebrew/share/google-cloud-sdk/completion.zsh.inc \
+                 /opt/homebrew/Caskroom/{gcloud-cli,google-cloud-sdk}/*/google-cloud-sdk/completion.zsh.inc(N); do
+          [[ -f $f ]] && { source "$f"; break; }
+        done
         _gcloud_completion_loaded=1
       fi
     }
@@ -76,14 +87,17 @@ setopt SHARE_HISTORY            # Share history between all sessions
 typeset -U PATH
 
 # Preferred editor for local and remote sessions
-# (Cursor on macOS as before; on Linux only where it is installed, otherwise
-# the system's editor stays, e.g. nvim on Omarchy)
+# Cursor, else VS Code, where installed. --wait makes the editor block until
+# the file is closed, which git, gh, crontab -e and the like rely on.
+# Otherwise the system's editor stays (e.g. nvim on Omarchy), else vim.
 if [[ -n $SSH_CONNECTION ]]; then
   export EDITOR=nano
-elif [[ "$OSTYPE" == darwin* ]] || command -v cursor &>/dev/null; then
-  export EDITOR=cursor
+elif command -v cursor &>/dev/null; then
+  export EDITOR="cursor --wait"
+elif command -v code &>/dev/null; then
+  export EDITOR="code --wait"
 else
-  export EDITOR="${EDITOR:-nvim}"
+  export EDITOR="${EDITOR:-$(command -v nvim || echo vim)}"
 fi
 
 # Architecture flag
@@ -218,9 +232,6 @@ unset _cmd
 
 fi  # end interactive-only completions
 
-# qlty (homebrew completion)
-[ -s "/opt/homebrew/share/zsh/site-functions/_qlty" ] && fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
-
 # Terraform (uses bashcompinit - only load if terraform exists)
 if command -v terraform &>/dev/null; then
   autoload -U +X bashcompinit && bashcompinit
@@ -233,11 +244,9 @@ fi
 [[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
 
 # =============================================================================
-# Starship prompt (must be last)
+# Starship prompt
 # =============================================================================
-(( ! _dotfiles_on_omarchy )) && eval "$(starship init zsh)"
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-fpath=(/Users/cedric/.docker/completions $fpath)
-autoload -Uz compinit
-compinit
-# End of Docker CLI completions
+(( ! _dotfiles_on_omarchy )) && command -v starship &>/dev/null && eval "$(starship init zsh)"
+
+# Docker Desktop appends its own completion block here on install/update.
+# It is already handled before Oh My Zsh above: delete it if it reappears.

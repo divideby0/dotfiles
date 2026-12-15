@@ -113,6 +113,11 @@ elif [[ "$OS" == "synology" ]]; then
 else
     warn "Unknown OS - skipping system packages"
 fi
+# install-homebrew.sh runs in its own process: put a freshly installed brew
+# on this script's PATH too, or later steps miss brew, gcloud and the rest.
+if [[ "$OS" == "macos" ]] && ! command -v brew &>/dev/null && [[ -x /opt/homebrew/bin/brew ]]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
 echo ""
 
 # Step 2: Oh My Zsh
@@ -129,6 +134,10 @@ echo ""
 info "Step 4/8: Installing mise and tools..."
 "$DOTFILES_DIR/scripts/install-mise.sh"
 echo ""
+
+# install-mise.sh puts mise's shims on its own PATH only: add them here so
+# uv (step 5) and the other mise-managed tools are found.
+export PATH="${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims:$HOME/.local/bin:$PATH"
 
 # Step 5: uv tools (Python)
 info "Step 5/8: Installing uv tools..."

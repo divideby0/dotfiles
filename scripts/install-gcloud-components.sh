@@ -26,8 +26,9 @@ COMPONENTS=(
 
 # Ensure gcloud is available (installed via the gcloud-cli cask)
 if ! command -v gcloud &>/dev/null; then
-    echo "ERROR: gcloud not found. Install the gcloud-cli cask first (brew bundle)."
-    exit 1
+    # Not an error: the gcloud-cli cask is in the optional "cloud" group.
+    echo "gcloud not installed (gcloud-cli cask) - skipping components"
+    exit 0
 fi
 
 # Figure out which requested components are not yet installed. A component

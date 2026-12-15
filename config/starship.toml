@@ -1,107 +1,48 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-format = """
-[\uE0B6](#7B1FA2)\
-$username\
-[\uE0B0](bg:#C62828 fg:#7B1FA2)\
-$directory\
-[\uE0B0](fg:#C62828 bg:#EF6C00)\
-$git_branch\
-$git_status\
-[\uE0B0](fg:#EF6C00 bg:#0277BD)\
-$kubernetes\
-[\uE0B0](fg:#0277BD bg:#004D40)\
-$docker_context\
-[\uE0B0](fg:#004D40 bg:#263238)\
-$time\
-[\uE0B0 ](fg:#263238)\
-$line_break\
-$character
-"""
+# Omarchy's prompt (github.com/omacom-io/omadots config/starship.toml):
+# directory, branch and status in cyan, then the prompt character.
+# The one addition is the Kubernetes context, kept on the right so the left
+# side stays exactly Omarchy's while kubectl's target is always visible.
+add_newline = true
+command_timeout = 200
+format = "[$directory$git_branch$git_status]($style)$character"
+right_format = "$kubernetes"
 
-[username]
-show_always = true
-style_user = "bg:#7B1FA2 fg:#FFFFFF bold"
-style_root = "bg:#7B1FA2 fg:#FFFF00 bold"
-format = '[ $user ]($style)'
-disabled = false
+[character]
+error_symbol = "[✗](bold cyan)"
+success_symbol = "[❯](bold cyan)"
 
 [directory]
-style = "bg:#C62828 fg:#FFFFFF bold"
-format = "[ $path ]($style)"
-truncation_length = 3
-truncation_symbol = ".../"
-
-[directory.substitutions]
-"Documents" = "󰈙 "
-"Downloads" = " "
-"Music" = " "
-"Pictures" = " "
+truncation_length = 2
+truncation_symbol = "…/"
+repo_root_style = "bold cyan"
+repo_root_format = "[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
 
 [git_branch]
-symbol = ""
-style = "bg:#EF6C00 fg:#FFFFFF bold"
-format = '[ $symbol $branch ]($style)'
+format = "[$branch]($style) "
+style = "italic cyan"
 
 [git_status]
-style = "bg:#EF6C00 fg:#FFFFFF"
-format = '[$all_status$ahead_behind ]($style)'
-
-[gcloud]
-style = "bg:#0277BD fg:#FFFFFF bold"
-format = '[  $project ]($style)'
-disabled = false
+format     = '[$all_status]($style)'
+style      = "cyan"
+ahead      = "⇡${count} "
+diverged   = "⇕⇡${ahead_count}⇣${behind_count} "
+behind     = "⇣${count} "
+conflicted = " "
+up_to_date = " "
+untracked  = "? "
+modified   = " "
+stashed    = ""
+staged     = ""
+renamed    = ""
+deleted    = ""
 
 [kubernetes]
 disabled = false
-style = "bg:#0277BD fg:#FFFFFF bold"
-format = '[ ⎈ $context ]($style)'
+style = "dimmed cyan"
+format = '[⎈ $context]($style)'
 
 [[kubernetes.contexts]]
 context_pattern = 'gke_.*_(?P<cluster>[\w-]+)$'
 context_alias = 'gke-$cluster'
-
-[nodejs]
-symbol = ""
-style = "bg:#00695C fg:#FFFFFF"
-format = '[ $symbol ($version) ]($style)'
-detect_files = ["package.json", ".node-version", ".nvmrc"]
-detect_folders = ["node_modules"]
-
-[python]
-symbol = ""
-style = "bg:#00695C fg:#FFFFFF"
-format = '[ $symbol ($version) ]($style)'
-detect_extensions = ["py"]
-detect_files = [".python-version", "requirements.txt", "pyproject.toml", "Pipfile", "setup.py"]
-detect_folders = [".venv", "venv"]
-
-[rust]
-symbol = ""
-style = "bg:#00695C fg:#FFFFFF"
-format = '[ $symbol ($version) ]($style)'
-
-[golang]
-symbol = ""
-style = "bg:#00695C fg:#FFFFFF"
-format = '[ $symbol ($version) ]($style)'
-
-[java]
-symbol = ""
-style = "bg:#00695C fg:#FFFFFF"
-format = '[ $symbol ($version) ]($style)'
-
-[docker_context]
-symbol = ""
-style = "bg:#004D40 fg:#FFFFFF bold"
-format = '[ $symbol $context ]($style)'
-
-[time]
-disabled = false
-time_format = "%R"
-style = "bg:#263238 fg:#FFFFFF bold"
-format = '[  $time ]($style)'
-
-[character]
-success_symbol = '[❯](bold green)'
-error_symbol = '[❯](bold red)'

@@ -249,6 +249,11 @@ if command -v terraform &>/dev/null; then
 fi
 
 # =============================================================================
+# Omarchy look and feel, on top of everything above (Omarchy loads its own)
+# =============================================================================
+(( ! _dotfiles_on_omarchy )) && [[ -f "${${(%):-%x}:A:h}/omarchy.zsh" ]] && source "${${(%):-%x}:A:h}/omarchy.zsh"
+
+# =============================================================================
 # Local overrides (not tracked in git)
 # =============================================================================
 [[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
@@ -257,6 +262,14 @@ fi
 # Starship prompt
 # =============================================================================
 (( ! _dotfiles_on_omarchy )) && command -v starship &>/dev/null && eval "$(starship init zsh)"
+
+# =============================================================================
+# Syntax highlighting (must be last: it only wraps ZLE widgets defined before
+# it). Omarchy's zoptions loads its own copy.
+# =============================================================================
+if (( ! _dotfiles_on_omarchy )) && [[ -f /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+  source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+fi
 
 # Docker Desktop appends its own completion block here on install/update.
 # It is already handled before Oh My Zsh above: delete it if it reappears.

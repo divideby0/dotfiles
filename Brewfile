@@ -61,6 +61,15 @@ brew "zsh-completions"
 brew "mas"
 
 ###############################################################################
+# Omarchy shell (shell/omarchy.zsh); eza comes from mise
+###############################################################################
+brew "zsh-syntax-highlighting"
+brew "zoxide"
+brew "fzf"
+brew "fd"
+brew "bat"
+
+###############################################################################
 # Search & File Tools
 ###############################################################################
 brew "ack"
@@ -343,6 +352,7 @@ end
 if gui
   cask "font-meslo-for-powerline"
   cask "font-fira-code-nerd-font"
+  cask "font-jetbrains-mono-nerd-font"   # Omarchy's font; used by the iTerm2 profile
 end
 
 ###############################################################################

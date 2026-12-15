@@ -193,6 +193,15 @@ link_editor_settings Cursor "/Applications/Cursor.app" "$HOME/Library/Applicatio
 link_editor_settings VSCode "/Applications/Visual Studio Code.app" "$HOME/Library/Application Support/Code/User"
 
 # =============================================================================
+# iTerm2: Omarchy's Tokyo Night colors as a dynamic profile
+# =============================================================================
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    info "Installing iTerm2 profile..."
+    link_file "$DOTFILES_DIR/config/iterm2/omarchy-tokyo-night.json" \
+        "$HOME/Library/Application Support/iTerm2/DynamicProfiles/omarchy-tokyo-night.json"
+fi
+
+# =============================================================================
 # Post-install checks
 # =============================================================================
 echo ""

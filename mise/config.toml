@@ -12,7 +12,13 @@ auto_install = false
 # Trust all config files by default (set to false for stricter security)
 trusted_config_paths = ["~"]
 
+# Supply-chain delay: skip releases younger than this when resolving
+# versions (mise latest, mise up, fuzzy pins). Exact pins below are not
+# filtered, so pick them from `mise latest <tool>`, which honors it.
+minimum_release_age = "24h"
+
 [tools]
+agent-browser = "0.45.0"  # then run `agent-browser install` once for its browser
 argo = "4.1.7"
 aws-iam-authenticator = "0.7.25"
 awscli = { version = "2.43.7", symlink_bins = "true" }

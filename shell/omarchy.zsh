@@ -188,8 +188,8 @@ alias cx='printf "\033[2J\033[3J\033[H" && claude --permission-mode auto'
 alias d='docker'
 alias t='tmux attach || tmux new -s Work'
 alias h='herdr'
-# mise up, including releases newer than mise's minimum_release_age
-alias mup='MISE_MINIMUM_RELEASE_AGE=0 mise up'
+# mise up, honoring minimum_release_age in mise/config.toml
+alias mup='mise up'
 
 # Git. Note gcm replaces Oh My Zsh's gcm (git checkout main):
 # use gcom for that, or unalias gcm in ~/.zshrc.local.

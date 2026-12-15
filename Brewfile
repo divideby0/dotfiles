@@ -55,6 +55,7 @@ brew "withgraphite/tap/graphite"
 brew "nano"
 brew "vim"
 brew "tmux"
+brew "herdr"                          # agent multiplexer (Omarchy default; alias h)
 brew "screen"
 brew "zsh"
 brew "zsh-completions"
@@ -212,6 +213,7 @@ if gui
   cask "bartender"
   cask "istat-menus"
   cask "cleanshot"
+  cask "rex-app"                       # Rex terminal (superlogical.com/rex); needs macOS 15+
 end
 
 ###############################################################################

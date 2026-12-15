@@ -314,10 +314,7 @@ end
 if gui
   cask "betterzip"
   # cask "rar"                  # Removed: deprecated in homebrew (2026-09-01)
-  cask "caffeine"
   # cask "cheatsheet"           # Removed: disabled in homebrew (2025-11-09)
-  cask "keyboard-cleaner"
-  cask "smcfancontrol"
   cask "android-file-transfer"
   cask "transmit"
   # cask "secure-pipes"         # Removed: deprecated in homebrew (2026-09-01)

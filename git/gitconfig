@@ -1,8 +1,7 @@
 # Git configuration
-# Note: Set your user.name and user.email via:
-#   git config --global user.name "Your Name"
-#   git config --global user.email "your@email.com"
-# Or create ~/.gitconfig.local with [user] section
+# Note: put user.name and user.email in ~/.gitconfig.local (included at the
+# bottom), not via `git config --global`: ~/.gitconfig is a link to this
+# file, so --global would write them into the repo.
 
 [init]
     defaultBranch = main

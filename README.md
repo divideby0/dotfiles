@@ -16,28 +16,37 @@ cd ~/src/divideby0/dotfiles
 ./bootstrap.sh
 ```
 
-The bootstrap script will:
-1. Install Rosetta (Apple Silicon)
-2. Install Homebrew and all packages from Brewfile
-3. Install Oh My Zsh
-4. Create symlinks for all dotfiles
-5. Install mise and all language runtimes
-6. Install Python tools via uv (ansible, etc.)
-7. Install standalone tools (Claude Code, etc.)
+Any clone location works, but symlinks point into the clone, so pick it
+before bootstrapping. `HOMEBREW_PROFILE=work|server ./bootstrap.sh` trims the
+casks (see the top of `Brewfile`).
+
+The bootstrap script will (after Xcode CLI tools and Rosetta):
+1. Install Homebrew and the packages from Brewfile (apt/yum/pacman on Linux)
+2. Install Oh My Zsh
+3. Create symlinks for all dotfiles (`install.sh`)
+4. Install mise and the tools pinned in `mise/config.toml`
+5. Install Python tools via uv (ansible, etc.)
+6. Install gcloud components (macOS, if gcloud-cli is installed)
+7. Install Claude Code and merge its settings
+8. Enable Touch ID for sudo (macOS, where there is a sensor)
 
 ## What's Included
 
 ### Package Management
 
 - **Homebrew**: macOS packages and casks (see `Brewfile`)
-- **mise**: Language runtimes and dev tools (see `mise/tool-versions`)
+- **mise**: Language runtimes and dev tools (see `mise/config.toml`)
 - **uv**: Python CLI tools like ansible
 
 ### Shell
 
 - **zsh** with Oh My Zsh
-- **Starship** prompt with custom powerline theme
-- Lazy-loaded completions for fast startup
+- **Omarchy's look** layered on top (`shell/omarchy.zsh`): Starship prompt,
+  completion menu, syntax highlighting, zoxide, fzf widgets, bat man pages
+- **iTerm2** "Omarchy Tokyo Night" profile (set it as default in
+  Settings > Profiles)
+- Completions for mise-managed tools, generated weekly in the background
+  into `~/.cache/zsh/completions` (Homebrew tools ship their own)
 - Trimmed plugin set for performance
 
 ### Development Tools
@@ -65,12 +74,16 @@ dotfiles/
 ├── Brewfile                  # Homebrew packages and casks
 ├── scripts/
 │   ├── install-homebrew.sh   # Homebrew + brew bundle
+│   ├── install-{apt,yum,pacman}.sh  # Linux system packages
 │   ├── install-mise.sh       # mise + tool installations
 │   ├── install-oh-my-zsh.sh  # Oh My Zsh
 │   ├── install-uv-tools.sh   # Python tools (ansible, etc.)
-│   └── install-standalone.sh # Curl-based tools (Claude Code, etc.)
+│   ├── install-gcloud-components.sh
+│   ├── install-claude-code.sh
+│   └── setup-touchid-sudo.sh
 ├── shell/
 │   ├── zshrc                 # Main shell config
+│   ├── omarchy.zsh           # Omarchy look, on top of Oh My Zsh
 │   ├── zshenv                # Environment variables
 │   └── zprofile              # Login shell (Homebrew)
 ├── git/
@@ -79,12 +92,14 @@ dotfiles/
 ├── editors/
 │   └── settings.json         # Shared Cursor/VSCode settings
 ├── config/
-│   └── starship.toml         # Prompt configuration
+│   ├── starship.toml         # Prompt (Omarchy's)
+│   ├── iterm2/               # Tokyo Night dynamic profile
+│   ├── gh/, zellij/, ccstatusline/
 ├── claude/
-│   └── CLAUDE.md             # Claude Code global config
+│   ├── CLAUDE.md             # Claude Code global config
+│   └── settings.json         # Merged into ~/.claude/settings.json
 ├── mise/
-│   ├── config.toml           # mise settings
-│   └── tool-versions         # Global tool versions
+│   └── config.toml           # mise settings + global tool versions
 ├── oh-my-zsh-custom/
 │   └── plugins/
 │       └── custom-set-path/  # Custom PATH plugin
@@ -113,7 +128,7 @@ Create `~/.zshrc.local` for local aliases, secrets, or overrides.
 - **mise over brew** for dev tools: Version management per-project
 - **Symlinks over copy**: Edit dotfiles, changes apply immediately
 - **Secrets in `.local` files**: Never tracked in git
-- **Fast startup**: Lazy completions, minimal plugins
+- **Fast startup**: Cached completions, minimal plugins
 
 ## Updating
 

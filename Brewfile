@@ -209,7 +209,7 @@ if gui
   cask "iterm2"
   cask "warp"
   cask "raycast"
-  cask "rectangle"
+  cask "vorssaint"                     # menu bar toolkit; its window layout replaces Rectangle
   cask "bartender"
   cask "istat-menus"
   cask "cleanshot"

@@ -120,6 +120,11 @@ link_file "$DOTFILES_DIR/config/zellij/plugins" "$HOME/.config/zellij/plugins"
 link_file "$DOTFILES_DIR/config/zellij/scripts" "$HOME/.config/zellij/scripts"
 link_file "$DOTFILES_DIR/config/zellij/layouts" "$HOME/.config/zellij/layouts"
 
+# age: the shared recipients list (public keys). Each Mac's own identity,
+# ~/.config/age/se-identity.txt, is made on that Mac and never linked.
+mkdir -p "$HOME/.config/age" && chmod 700 "$HOME/.config/age"
+link_file "$DOTFILES_DIR/config/age/recipients.txt" "$HOME/.config/age/recipients.txt"
+
 # =============================================================================
 # Oh My Zsh custom plugins
 # =============================================================================

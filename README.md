@@ -94,6 +94,8 @@ dotfiles/
 ├── config/
 │   ├── starship.toml         # Prompt (Omarchy's)
 │   ├── iterm2/               # Tokyo Night dynamic profile
+│   ├── age/recipients.txt    # Public keys for age/sops encryption
+│   ├── sops/sops.yaml.example  # .sops.yaml template for personal repos
 │   ├── gh/, zellij/, ccstatusline/
 ├── claude/
 │   ├── CLAUDE.md             # Claude Code global config
@@ -123,6 +125,33 @@ Create `~/.gitconfig.local`:
 
 Create `~/.zshrc.local` for local aliases, secrets, or overrides.
 
+### Encryption (age + sops)
+
+Each Mac gets its own age key in the Secure Enclave (Touch ID). The
+key can't leave that Mac, so secrets are encrypted to every Mac's key
+plus a backup key kept in 1Password. The public keys live in
+`config/age/recipients.txt`, linked as `~/.config/age/recipients.txt`.
+
+- `age-encrypt file > file.age` encrypts to every key in the list;
+  `age-decrypt file.age` decrypts with this Mac's key.
+- sops reads this Mac's key through `SOPS_AGE_KEY_FILE`, set in zshrc.
+  For a personal repo, copy `config/sops/sops.yaml.example` to the
+  repo's `.sops.yaml`.
+
+To add a Mac:
+
+1. On the new Mac, after bootstrap:
+   `age-plugin-se keygen --pq -o ~/.config/age/se-identity.txt`
+2. Add its post-quantum public key (the `age1tagpq1...` line printed
+   by `age-plugin-se recipients --pq -i ~/.config/age/se-identity.txt`)
+   to `config/age/recipients.txt` and to each repo's `.sops.yaml`,
+   then commit and push.
+3. On a Mac that can already decrypt, re-encrypt for the new key:
+   `sops updatekeys <file>` for each sops file; for plain age files,
+   `age-decrypt f.age | age-encrypt > f.age.new && mv f.age.new f.age`.
+
+Remove a lost Mac the same way: delete its key, then re-encrypt.
+
 ## Philosophy
 
 - **mise over brew** for dev tools: Version management per-project
@@ -136,6 +165,7 @@ Create `~/.zshrc.local` for local aliases, secrets, or overrides.
 cd ~/src/divideby0/dotfiles
 git pull
 ./install.sh          # Re-run symlinks if structure changed
-mise install          # Install any new tool versions
+mise install          # Install any newly added tools
+mup                   # Upgrade tools within their pinned ranges
 brew bundle           # Install any new Homebrew packages
 ```

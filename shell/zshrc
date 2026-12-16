@@ -114,6 +114,16 @@ export USE_GKE_GCLOUD_AUTH_PLUGIN=True
 # Node/pnpm - disable auto-pinning packageManager in package.json
 export COREPACK_ENABLE_AUTO_PIN=0
 
+# age / sops. Decrypt with this Mac's Secure Enclave key (Touch ID).
+# SOPS_AGE_RECIPIENTS is left unset on purpose: it would override a
+# project's .sops.yaml. Personal repos use config/sops/sops.yaml.example.
+if [[ -f "$HOME/.config/age/se-identity.txt" ]]; then
+  export SOPS_AGE_KEY_FILE="$HOME/.config/age/se-identity.txt"
+fi
+# age-encrypt to every personal key; age-decrypt with this Mac's key
+age-encrypt() { age -R "$HOME/.config/age/recipients.txt" "$@"; }
+age-decrypt() { age -d -i "$HOME/.config/age/se-identity.txt" "$@"; }
+
 # iTerm2 shell integration
 [[ -e "${HOME}/.iterm2_shell_integration.zsh" ]] && source "${HOME}/.iterm2_shell_integration.zsh"
 

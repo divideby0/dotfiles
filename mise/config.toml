@@ -22,6 +22,7 @@ trusted_config_paths = ["~"]
 minimum_release_age = "7d"
 
 [tools]
+age = "1"  # file encryption; also a sops backend
 agent-browser = "0.45"  # after install, run `agent-browser install` once for its browser
 argo = "4"
 aws-iam-authenticator = "0"

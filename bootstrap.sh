@@ -81,17 +81,39 @@ chmod +x "$DOTFILES_DIR/scripts/lib/"*.sh 2>/dev/null || true
 chmod +x "$DOTFILES_DIR/install.sh"
 
 # =============================================================================
-# Keep sudo credentials warm for the whole run
+# Passwordless sudo for the duration of the run
 #
-# Many casks shell out to sudo (pkg installers, system locations). Without
-# this they prompt for a password repeatedly mid-run. Authenticate once up
-# front, then refresh the timestamp in the background until bootstrap exits.
-# If sudo is already passwordless (NOPASSWD), `sudo -v` is a silent no-op.
+# Many casks shell out to sudo (pkg installers, system locations). A
+# background `sudo -v` keep-alive doesn't help: every `brew` invocation
+# runs `sudo --reset-timestamp` (Library/Homebrew/utils/sudo.sh), wiping
+# the cached credential, so each cask re-prompts. Instead, authenticate
+# once and install a temporary NOPASSWD sudoers drop-in, removed on exit.
 # =============================================================================
-if command -v sudo &>/dev/null; then
-    info "Caching sudo credentials (you may be prompted once)..."
+SUDOERS_TMP="/etc/sudoers.d/zz-dotfiles-bootstrap"
+cleanup_sudoers() {
+    # Root-owned file in a world-readable dir: test -e works without sudo
+    [[ -e "$SUDOERS_TMP" ]] && sudo rm -f "$SUDOERS_TMP"
+    return 0
+}
+if command -v sudo &>/dev/null && sudo -n -k true 2>/dev/null \
+    && [[ ! -e "$SUDOERS_TMP" ]]; then
+    # Already passwordless via the user's own sudoers config: leave it be
+    info "sudo is already passwordless; skipping temporary sudoers rule"
+elif command -v sudo &>/dev/null; then
+    info "Authenticating sudo (you should be prompted once)..."
     sudo -v
-    while true; do sudo -n true; sleep 60; kill -0 "$$" 2>/dev/null || exit; done &
+    rule="$(id -un) ALL=(ALL) NOPASSWD: ALL"
+    tmp="$(mktemp)"
+    echo "$rule" > "$tmp"
+    if sudo visudo -cqf "$tmp" \
+        && sudo install -m 0440 -o root -g 0 "$tmp" "$SUDOERS_TMP"; then
+        trap cleanup_sudoers EXIT
+        trap 'exit 130' INT
+        trap 'exit 143' TERM
+    else
+        warn "Could not install temporary sudoers rule; expect sudo prompts"
+    fi
+    rm -f "$tmp"
 fi
 
 # =============================================================================

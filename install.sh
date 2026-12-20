@@ -113,6 +113,13 @@ link_file "$DOTFILES_DIR/config/starship.toml" "$HOME/.config/starship.toml"
 mkdir -p "$HOME/.config/gh"
 link_file "$DOTFILES_DIR/config/gh/config.yml" "$HOME/.config/gh/config.yml"
 
+# tmux (Omarchy's config, adjusted for macOS)
+link_file "$DOTFILES_DIR/config/tmux/tmux.conf" "$HOME/.config/tmux/tmux.conf"
+
+# GnuPG keyservers; ~/.gnupg must stay private or gpg warns
+mkdir -p "$HOME/.gnupg" && chmod 700 "$HOME/.gnupg"
+link_file "$DOTFILES_DIR/config/gnupg/dirmngr.conf" "$HOME/.gnupg/dirmngr.conf"
+
 # zellij (terminal multiplexer)
 mkdir -p "$HOME/.config/zellij"
 link_file "$DOTFILES_DIR/config/zellij/config.kdl" "$HOME/.config/zellij/config.kdl"
@@ -204,6 +211,50 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
     info "Installing iTerm2 profile..."
     link_file "$DOTFILES_DIR/config/iterm2/omarchy-tokyo-night.json" \
         "$HOME/Library/Application Support/iTerm2/DynamicProfiles/omarchy-tokyo-night.json"
+fi
+
+# =============================================================================
+# Offsite backup (restic): launcher + hourly launchd job. See docs/backup.md.
+# =============================================================================
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    info "Installing backup job..."
+    launcher="$HOME/.local/libexec/dotfiles-backup"
+    launcher_src="$DOTFILES_DIR/scripts/backup-launcher.c"
+    mkdir -p "$(dirname "$launcher")" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
+
+    # Rebuild only when needed: a new binary loses its Full Disk Access grant
+    if [[ ! -x "$launcher" || "$launcher_src" -nt "$launcher" ]] \
+        || ! strings "$launcher" | grep -qxF "$DOTFILES_DIR/scripts/backup.sh"; then
+        if cc -O2 -o "$launcher" \
+            -DBACKUP_SCRIPT="\"$DOTFILES_DIR/scripts/backup.sh\"" "$launcher_src"; then
+            warn "Built $launcher: grant it Full Disk Access (docs/backup.md)"
+        else
+            warn "Could not build backup launcher (Xcode CLI tools missing?)"
+        fi
+    fi
+
+    # asimov: keep rebuildable dependency dirs out of Time Machine
+    if command -v asimov &>/dev/null \
+        && ! brew services list 2>/dev/null | grep -qE '^asimov +started'; then
+        brew services start asimov >/dev/null && success "Started asimov (daily)"
+    fi
+
+    plist="$HOME/Library/LaunchAgents/com.dotfiles.backup.plist"
+    sed "s#__HOME__#$HOME#g" "$DOTFILES_DIR/launchd/dotfiles-backup.plist" >"$plist.tmp"
+    if ! cmp -s "$plist.tmp" "$plist"; then
+        mv "$plist.tmp" "$plist"
+        launchctl bootout "gui/$(id -u)/com.dotfiles.backup" 2>/dev/null || true
+    else
+        rm -f "$plist.tmp"
+    fi
+
+    # Load only once configured, so a fresh Mac doesn't log failures hourly
+    if [[ -f "$HOME/.config/backup/backup.env" ]]; then
+        launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null || true
+        success "Backup job loaded (hourly)"
+    else
+        info "Backup job not loaded: create ~/.config/backup/backup.env (docs/backup.md)"
+    fi
 fi
 
 # =============================================================================

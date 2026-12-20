@@ -21,6 +21,7 @@ before bootstrapping. `HOMEBREW_PROFILE=work|server ./bootstrap.sh` trims the
 casks (see the top of `Brewfile`).
 
 The bootstrap script will (after Xcode CLI tools and Rosetta):
+
 1. Install Homebrew and the packages from Brewfile (apt/yum/pacman on Linux)
 2. Install Oh My Zsh
 3. Create symlinks for all dotfiles (`install.sh`)
@@ -52,12 +53,15 @@ The bootstrap script will (after Xcode CLI tools and Rosetta):
 ### Development Tools
 
 Languages managed by mise:
+
 - Node.js, Python, Ruby, Go, Rust, Java, Deno, Bun
 
 Kubernetes tools:
-- kubectl, helm, k9s, kops, kubie, kind, tilt, skaffold
+
+- kubectl, helm, k9s, kops, kind, tilt, skaffold
 
 Infrastructure:
+
 - Terraform, Terragrunt, Pulumi, Ansible
 
 ### Editors
@@ -125,6 +129,11 @@ Create `~/.gitconfig.local`:
 
 Create `~/.zshrc.local` for local aliases, secrets, or overrides.
 
+### Backups
+
+Time Machine to the Synology plus hourly restic to Backblaze B2, with
+smaller backups away from home. Setup steps: [docs/backup.md](docs/backup.md).
+
 ### Encryption (age + sops)
 
 Each Mac gets its own age key in the Secure Enclave (Touch ID). The
@@ -168,4 +177,11 @@ git pull
 mise install          # Install any newly added tools
 mup                   # Upgrade tools within their pinned ranges
 brew bundle           # Install any new Homebrew packages
+scripts/prune.sh      # Dry run: list tools the repo has dropped or moved
+scripts/prune.sh --apply
 ```
+
+To retire a Homebrew package, comment it out with a note starting
+`Moved:`, `Removed:`, `Replaced:` or `Superseded`; `prune.sh` uninstalls
+those (plus `mise prune` and the uv tools listed in the script). Lines
+commented out without such a note are left installed.

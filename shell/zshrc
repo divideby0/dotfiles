@@ -222,7 +222,6 @@ typeset -gA _dotfiles_completions=(
   kustomize  'kustomize completion zsh'
   mise       'mise completion zsh'
   pnpm       'pnpm completion zsh'
-  poetry     'poetry completions zsh'
   pulumi     'pulumi gen-completion zsh'
   ruff       'ruff generate-shell-completion zsh'
   rustup     'rustup completions zsh'

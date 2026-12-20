@@ -40,24 +40,24 @@ creative = want?("CREATIVE", gui && profile == "personal")
 # tap "ankitpokhrel/jira-cli"     # Removed: no longer used
 # tap "cirruslabs/cli"            # Removed: no longer used (tart)
 # tap "tclass/cloud_sql_proxy"    # Removed: using cloud-sql-proxy v2 gcloud component
-tap "ddev/ddev"
-tap "runpod/runpodctl"
-tap "withgraphite/tap"
+# tap "ddev/ddev"
+# tap "runpod/runpodctl"
+# tap "withgraphite/tap"
 
 ###############################################################################
 # Core CLI Tools
 ###############################################################################
 brew "git"
 brew "git-lfs"
-brew "git-filter-repo"
+# brew "git-filter-repo"             # Moved: uv tool (install-uv-tools.sh)
 brew "gh"
-brew "withgraphite/tap/graphite"
+# brew "withgraphite/tap/graphite"
 brew "nano"
 brew "vim"
 brew "tmux"
-brew "herdr"                          # agent multiplexer (Omarchy default; alias h)
-brew "screen"
-brew "zsh"
+# brew "herdr"                       # Moved: mise (agent multiplexer; alias h)
+# brew "screen"
+# brew "zsh"
 brew "zsh-completions"
 brew "mas"
 
@@ -65,21 +65,25 @@ brew "mas"
 # Omarchy shell (shell/omarchy.zsh); eza comes from mise
 ###############################################################################
 brew "zsh-syntax-highlighting"
-brew "zoxide"
-brew "fzf"
-brew "fd"
-brew "bat"
+# brew "zoxide"                      # Moved: mise
+# brew "fzf"                         # Moved: mise
+# brew "fd"                          # Moved: mise
+# brew "bat"                         # Moved: mise
 
 ###############################################################################
 # Search & File Tools
 ###############################################################################
 brew "ack"
-brew "ripgrep"
-brew "jq"
+# brew "ripgrep"                     # Moved: mise
+# brew "jq"                          # Moved: mise
 brew "tree"
-brew "fdupes"
+# brew "fdupes"                      # Superseded by jdupes
 brew "jdupes"
-brew "p7zip"
+# brew "p7zip"                       # Replaced: sevenzip (official 7-Zip; p7zip stuck at 17.x)
+brew "sevenzip"                       # provides 7zz
+brew "unar"                           # extracts rar, StuffIt, odd zip encodings
+brew "xz"
+brew "zstd"
 brew "pbzip2"
 brew "unzip"
 brew "zip"
@@ -89,20 +93,20 @@ brew "zip"
 ###############################################################################
 brew "curl"
 brew "wget"
-brew "httpie"
-brew "aria2"
-brew "socat"
-brew "stunnel"
-brew "tor"
-brew "wireguard-tools"
-brew "iperf3"
-brew "tcpdump"
+# brew "httpie"
+# brew "aria2"
+# brew "socat"
+# brew "stunnel"
+# brew "tor"
+# brew "wireguard-tools"
+# brew "iperf3"
+# brew "tcpdump"
 
 ###############################################################################
 # Development Tools
 ###############################################################################
 brew "autoconf"
-brew "cloc"
+# brew "cloc"
 brew "diffstat"
 brew "diffutils"
 brew "coreutils"
@@ -113,89 +117,91 @@ brew "less"
 brew "lsof"
 brew "make"
 brew "watch"
-brew "watchexec"
+# brew "watchexec"                   # Moved: mise
 brew "pv"
 brew "expect"
 brew "ssh-copy-id"
-brew "sshpass"
+# brew "sshpass"                     # Removed: passwords on argv; use SSH keys
 
 ###############################################################################
 # Media & Graphics
 ###############################################################################
-brew "ffmpeg"
-brew "imagemagick"
-brew "graphicsmagick"
-brew "exiftool"
-brew "sox"
-brew "yt-dlp"
+brew "ffmpeg"                         # yt-dlp needs it to merge best video+audio
+# brew "imagemagick"
+# brew "graphicsmagick"
+# brew "exiftool"
+# brew "sox"
+# brew "yt-dlp"                      # Moved: mise
 
 ###############################################################################
 # Database Tools
 ###############################################################################
-brew "postgresql@17"
+# brew "postgresql@17"               # Replaced: libpq (client only)
+brew "libpq"                          # psql/pg_dump; keg-only, PATH set in custom-set-path
 # brew "aoki/redis-cli/redis-cli"  # Removed: broken tap, use `redis` package if needed
-brew "cypher-shell"
-brew "kcat"
+# brew "cypher-shell"
+# brew "kcat"
 
 ###############################################################################
 # Cloud & Infrastructure
 ###############################################################################
-brew "awscli"                         # Keep for initial bootstrap before mise
-brew "doppler"
+# brew "awscli"                      # Moved: mise only (nothing uses it pre-mise)
+# brew "doppler"
 # brew "teleport"             # Removed: no longer used
 # brew "velero"              # Removed: no longer used (also pinned in mise)
-brew "supabase"
-brew "runpod/runpodctl/runpodctl"
+# brew "supabase"
+# brew "runpod/runpodctl/runpodctl"
 # cloud-sql-proxy: via gcloud component, not brew
 #   gcloud components install cloud-sql-proxy
-brew "vercel-cli"
+# brew "vercel-cli"
 
 ###############################################################################
 # Kubernetes (tools not in mise)
 ###############################################################################
-brew "helm-docs"
+# brew "helm-docs"
 # brew "ksync"                # Removed: disabled in homebrew (2025-08-03)
-brew "ctlptl"
+# brew "ctlptl"
 
 ###############################################################################
 # Container Tools
 ###############################################################################
-brew "ddev/ddev/ddev"
+# brew "ddev/ddev/ddev"
 # brew "cirruslabs/cli/tart"           # Removed: no longer used
 
 ###############################################################################
 # Security & Misc
 ###############################################################################
 brew "gnupg"
-brew "bfg"
-brew "diceware"
+brew "asimov"                         # excludes node_modules etc. from Time Machine
+# brew "bfg"
+# brew "diceware"
 # brew "magic-wormhole"      # Removed: no longer used
-brew "semgrep"
-brew "testdisk"
+# brew "semgrep"
+# brew "testdisk"
 
 ###############################################################################
 # Language-specific (not in mise)
 ###############################################################################
 brew "cocoapods"
-brew "pipenv"
+# brew "pipenv"                      # Removed: uv replaces it (use `uvx pipenv` for legacy repos)
 brew "antlr"
 
 ###############################################################################
 # Other CLI Tools
 ###############################################################################
-brew "asciinema"
+# brew "asciinema"
 brew "htop"
-brew "tlrc"                          # provides 'tldr' (replaces disabled tldr formula)
+brew "tlrc"                            # provides 'tldr' (replaces disabled tldr formula)
 # brew "jira-cli"                      # Removed: no longer used
-brew "heroku"
+# brew "heroku"
 brew "slackdump"
-brew "llm"
-brew "mosquitto"
-brew "caddy"
-brew "alembic"
-brew "gdal"
+# brew "llm"
+# brew "mosquitto"
+# brew "caddy"
+# brew "alembic"
+# brew "gdal"
 brew "graphviz"
-brew "pandoc-crossref"
+# brew "pandoc-crossref"
 
 ###############################################################################
 # Casks - Essentials                                          [gui]
@@ -207,12 +213,13 @@ if gui
   cask "firefox"
   cask "brave-browser"
   cask "iterm2"
-  cask "warp"
+  # cask "warp"
   cask "raycast"
   cask "vorssaint"                     # menu bar toolkit; its window layout replaces Rectangle
   cask "bartender"
   cask "istat-menus"
   cask "cleanshot"
+  mas "Paste", id: 967805235           # clipboard manager (pasteapp.io); App Store license
   cask "rex-app"                       # Rex terminal (superlogical.com/rex); needs macOS 15+
 end
 
@@ -221,20 +228,20 @@ end
 ###############################################################################
 if dev
   cask "visual-studio-code"
-  cask "cursor"
+  # cask "cursor"
   cask "docker-desktop"
-  cask "intellij-idea"
-  cask "goland"
-  cask "pycharm"
+  # cask "intellij-idea"
+  # cask "goland"
+  # cask "pycharm"
   cask "datagrip"
-  cask "dash"
-  cask "postman"
-  cask "postman-cli"
+  # cask "dash"
+  # cask "postman"
+  # cask "postman-cli"
   cask "insomnia"
   cask "bruno"
   cask "charles"
   cask "ngrok"
-  cask "sourcetree"
+  # cask "sourcetree"
   cask "lens"
 end
 
@@ -245,12 +252,12 @@ if ai
   cask "claude"
   cask "chatgpt"
   cask "superwhisper"                 # dictation
-  cask "boltai"
-  cask "obsidian"
+  # cask "boltai"
+  # cask "obsidian"
   cask "notion"
-  cask "grammarly-desktop"
+  # cask "grammarly-desktop"
   cask "superhuman"
-  cask "clickup"
+  # cask "clickup"
   cask "miro"
 end
 
@@ -261,7 +268,7 @@ if comms
   cask "slack"
   cask "discord"
   cask "zoom"
-  cask "microsoft-teams"
+  # cask "microsoft-teams"
   cask "whatsapp"
   # cask "skype"                # Removed: Microsoft retired Skype (2025)
 end
@@ -282,15 +289,15 @@ end
 # Casks - Media                                               [media]
 ###############################################################################
 if media
-  cask "vlc"
+  # cask "vlc"                        # Removed: IINA covers playback
   cask "iina"
   cask "spotify"
-  cask "plex"
-  cask "plex-media-server"
+  # cask "plex"
+  # cask "plex-media-server"
   cask "obs"
   cask "handbrake-app"
   cask "losslesscut"
-  cask "audacity"
+  # cask "audacity"
   cask "descript"
 end
 
@@ -298,16 +305,16 @@ end
 # Casks - Creative                                            [creative]
 ###############################################################################
 if creative
-  cask "adobe-creative-cloud"
-  cask "figma"
-  cask "sketch"
+  # cask "adobe-creative-cloud"
+  # cask "figma"
+  # cask "sketch"
   cask "blender"
-  cask "ableton-live-suite"
-  cask "splice"
-  cask "native-access"
-  cask "waves-central"
-  cask "insta360-studio"
-  cask "lrtimelapse"
+  # cask "ableton-live-suite"
+  # cask "splice"
+  # cask "native-access"
+  # cask "waves-central"
+  # cask "insta360-studio"
+  # cask "lrtimelapse"
 end
 
 ###############################################################################
@@ -328,13 +335,13 @@ end
 ###############################################################################
 if gui
   # cask "kindle"               # Removed: cask gone; Kindle is Mac App Store only now
-  cask "deckset"
-  cask "camunda-modeler"
+  # cask "deckset"
+  # cask "camunda-modeler"
   cask "keybase"
   cask "tor-browser"
-  cask "google-earth-pro"
+  # cask "google-earth-pro"
   # cask "phantomjs"            # Removed: discontinued project, use headless Chrome/Playwright
-  cask "multipass"
+  # cask "multipass"
   # cask "mqtt-explorer"        # Removed: deprecated in homebrew (2026-09-01)
   # cask "nomad-menu"           # Removed: disabled in homebrew (2025-07-10)
   # cask "ubiquiti-unifi-controller"  # Removed: deprecated (2026-09-01); see `unifi`

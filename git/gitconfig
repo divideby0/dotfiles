@@ -12,6 +12,15 @@
     # Memory settings for large repos
     packedGitLimit = 512m
     packedGitWindowSize = 512m
+    # delta (via mise) renders diffs; falls back to less when not installed
+    pager = "command -v delta >/dev/null && exec delta || exec less -FRX"
+
+[interactive]
+    diffFilter = "command -v delta >/dev/null && exec delta --color-only || exec cat"
+
+[delta]
+    navigate = true      # n/N jump between files
+    line-numbers = true
 
 [http]
     postBuffer = 524288000
@@ -28,7 +37,7 @@
     required = true
 
 [pull]
-    rebase = false
+    rebase = true          # replay local commits on upstream (Omarchy)
 
 [push]
     default = current
@@ -37,6 +46,20 @@
 [diff]
     renames = copies
     colorMoved = default
+    algorithm = histogram  # clearer diffs on moved/edited lines
+    mnemonicPrefix = true  # i/ w/ c/ instead of a/ b/
+
+[commit]
+    verbose = true         # show the diff in the commit message editor
+
+[column]
+    ui = auto
+
+[branch]
+    sort = -committerdate  # most recently used branches first
+
+[tag]
+    sort = -version:refname  # v1.10 after v1.9
 
 [merge]
     conflictstyle = diff3
@@ -44,6 +67,7 @@
 
 [rerere]
     enabled = true
+    autoupdate = true      # stage files rerere resolved
 
 [color]
     ui = auto
@@ -51,6 +75,7 @@
 [alias]
     # Status and log
     s = status -s
+    st = status
     l = log --pretty=oneline -n 20 --graph --abbrev-commit
     lg = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
 

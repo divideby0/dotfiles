@@ -198,3 +198,67 @@ alias gcm='git commit -m'
 alias gcam='git commit -a -m'
 alias gcad='git commit -a --amend'
 alias gcom='git checkout $(git_main_branch)'
+
+# =============================================================================
+# Helpers from Omarchy's default/bash/fns (compression, ssh-port-forwarding,
+# worktrees), adapted for macOS and Oh My Zsh
+# =============================================================================
+
+# tar.gz a directory or file; shadows macOS's legacy LZW /usr/bin/compress
+# in interactive shells only (scripts still get the original)
+compress() {
+  local target="${1%/}"
+  tar -czf "$target.tar.gz" -C "${target:h}" "${target:t}"
+}
+alias decompress='tar -xzf'
+
+# Forward local ports to the same ports on a host: fip <host> <port>...
+fip() {
+  (( $# < 2 )) && { echo "Usage: fip <host> <port1> [port2] ..."; return 1; }
+  local host="$1" port
+  shift
+  for port in "$@"; do
+    ssh -f -N -L "${port}:localhost:${port}" "$host" \
+      && echo "Forwarding localhost:$port -> $host:$port"
+  done
+}
+
+# Stop forwards started by fip: dip <port>...
+dip() {
+  (( $# == 0 )) && { echo "Usage: dip <port1> [port2] ..."; return 1; }
+  local port
+  for port in "$@"; do
+    pkill -f "ssh.*-L ${port}:localhost:${port}" \
+      && echo "Stopped forwarding port $port" \
+      || echo "No forwarding on port $port"
+  done
+}
+
+# List active forwards (macOS pgrep: -l -f, not Linux's -a)
+lip() { pgrep -lf "ssh.*-L [0-9]+:localhost:[0-9]+" || echo "No active forwards"; }
+
+# Worktrees. Omarchy calls these ga/gd, which Oh My Zsh's git plugin uses
+# for `git add` and `git diff`.
+# wta <branch>: new branch in a sibling worktree ../<repo>--<branch>, cd there
+wta() {
+  [[ -z $1 ]] && { echo "Usage: wta <branch>"; return 1; }
+  local branch="$1"
+  local wt_path="../${PWD##*/}--${branch//\//-}"
+  git worktree add -b "$branch" "$wt_path" || return 1
+  (( $+commands[mise] )) && mise trust --quiet "$wt_path"
+  cd "$wt_path"
+}
+
+# wtd: from inside a wta worktree, remove it and delete its branch
+wtd() {
+  local cwd="$PWD" worktree="${PWD##*/}" root branch
+  root="${worktree%%--*}"
+  # Refuse outside a <repo>--<branch> directory
+  [[ $root == "$worktree" ]] && { echo "wtd: not in a wta worktree"; return 1; }
+  read -q "?Remove worktree $worktree and its branch? [y/N] " || { echo; return 1; }
+  echo
+  branch=$(git branch --show-current 2>/dev/null)
+  cd "../$root" || return 1
+  git worktree remove --force "$cwd" || return 1
+  [[ -n $branch ]] && git branch -D "$branch"
+}

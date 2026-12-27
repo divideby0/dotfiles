@@ -21,7 +21,9 @@ if command -v claude &>/dev/null; then
     echo "Claude Code already installed: $(claude --version)"
 else
     echo "Installing Claude Code..."
-    curl -fsSL https://claude.ai/install.sh | bash
+    # The stable channel: about a week old, skipping releases with major
+    # regressions; claude/settings.json keeps auto-updates on it too.
+    curl -fsSL https://claude.ai/install.sh | bash -s stable
 fi
 
 # Merge settings.json (can't symlink - user file contains secrets)

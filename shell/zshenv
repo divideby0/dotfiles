@@ -3,3 +3,9 @@
 
 # uv/ruff and other tools installed to ~/.local/bin
 export PATH="$HOME/.local/bin:$PATH"
+
+# T3 Code telemetry off. Its desktop app reads these from the login shell
+# before it sends anything; the server reads them too. The macOS policy file
+# (scripts/install-t3code-policy.sh) locks the same setting in the app.
+export T3CODE_TELEMETRY_TIER=off
+export T3CODE_OTEL_SDK_DISABLED=1

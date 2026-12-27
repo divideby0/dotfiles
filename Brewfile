@@ -251,6 +251,8 @@ end
 if ai
   cask "claude"
   cask "chatgpt"
+  cask "t3-code"                      # T3 Code desktop; drives unicorn's T3 server over the tailnet.
+                                      # Telemetry off: shell/zshenv + scripts/install-t3code-policy.sh
   cask "superwhisper"                 # dictation
   # cask "boltai"
   # cask "obsidian"

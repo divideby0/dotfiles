@@ -205,6 +205,25 @@ link_editor_settings Cursor "/Applications/Cursor.app" "$HOME/Library/Applicatio
 link_editor_settings VSCode "/Applications/Visual Studio Code.app" "$HOME/Library/Application Support/Code/User"
 
 # =============================================================================
+# T3 Code: lock telemetry and T3 Connect off with its macOS policy file. The
+# app comes from the Brewfile (cask t3-code); the shell variables in zshenv
+# cover the environment. The policy file needs sudo, so this runs the script
+# only from an interactive terminal and otherwise says what to run.
+# =============================================================================
+if [[ "$(uname -s)" == "Darwin" && -d "/Applications/T3 Code.app" ]]; then
+    info "Checking T3 Code's telemetry policy..."
+    t3_policy="/Library/Application Support/T3Code/policy.json"
+    if [[ -f "$t3_policy" ]] && grep -q '"telemetry": false' "$t3_policy"; then
+        success "T3 Code telemetry is locked off ($t3_policy)"
+    elif [[ -t 0 ]]; then
+        bash "$DOTFILES_DIR/scripts/install-t3code-policy.sh" \
+            || warn "T3 Code policy not written; run: bash $DOTFILES_DIR/scripts/install-t3code-policy.sh"
+    else
+        warn "T3 Code telemetry is not locked; run: bash $DOTFILES_DIR/scripts/install-t3code-policy.sh"
+    fi
+fi
+
+# =============================================================================
 # iTerm2: Omarchy's Tokyo Night colors as a dynamic profile
 # =============================================================================
 if [[ "$(uname -s)" == "Darwin" ]]; then

@@ -20,6 +20,9 @@ version = "1"
     exclude-caches = true   # skips dirs with CACHEDIR.TAG (e.g. cargo's target/)
     one-file-system = true
     tag = ["auto"]
+    # A few system files stay unreadable even with Full Disk Access; a
+    # snapshot that skipped them still counts (restic exit code 3)
+    no-error-on-warning = true
 
   [base.forget]
     tag = ["auto"]

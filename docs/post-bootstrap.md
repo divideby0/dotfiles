@@ -34,7 +34,7 @@ Copy it before ticking, so the repo copy stays clean:
 - [ ] Codex: `codex login`
 - [ ] Antigravity: run `agy` and sign in with Google
 
-## 2. This Mac's keys and data
+## 4. This Mac's keys and data
 
 - [ ] `gh auth login`, and an SSH key (or the 1Password SSH agent)
 - [ ] `~/.gitconfig.local` with your name and email
@@ -44,7 +44,7 @@ Copy it before ticking, so the repo copy stays clean:
 - [ ] `scripts/clone-repos.sh`
 - [ ] `gcloud auth login`, `vercel login`
 
-## 3. Download from the vendor's app
+## 5. Download from the vendor's app
 
 - [ ] Creative Cloud: sign in, then install Lightroom and anything else
       you use; point Lightroom at your photo library
@@ -55,7 +55,7 @@ Copy it before ticking, so the repo copy stays clean:
       Native Instruments, sign in, install
 - [ ] Pen: download from pencil.dev (no Homebrew cask)
 
-## 4. License keys and activation
+## 6. License keys and activation
 
 Search 1Password or your email for each. If one says it's in use on too
 many Macs, deactivate it on the old one.
@@ -71,7 +71,7 @@ many Macs, deactivate it on the old one.
 - [ ] ExpressVPN
 - [ ] Raycast Pro, if you have it
 
-## 5. Sign-ins
+## 7. Sign-ins
 
 - [ ] Claude and ChatGPT desktop apps, Grok, T3 Code
 - [ ] Slack, Zoom, Discord, WhatsApp (pair from phone)
@@ -79,7 +79,7 @@ many Macs, deactivate it on the old one.
 - [ ] Google Drive, Spotify, Keybase, Docker Desktop, ngrok, Descript
 - [ ] Pritunl: import VPN profiles
 
-## 6. macOS permissions
+## 8. macOS permissions
 
 System Settings → Privacy & Security. Each app asks on first launch.
 
@@ -91,7 +91,7 @@ System Settings → Privacy & Security. Each app asks on first launch.
 - [ ] System extensions: macFUSE, Elgato (macFUSE may also need a lower
       security policy set from Recovery)
 
-## 7. App settings from the old Mac
+## 9. App settings from the old Mac
 
 - [ ] Raycast: export on the old Mac, import here; give it the ⌘Space
       hotkey if you want it

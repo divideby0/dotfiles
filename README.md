@@ -168,6 +168,17 @@ Remove a lost Mac the same way: delete its key, then re-encrypt.
 - **Secrets in `.local` files**: Never tracked in git
 - **Fast startup**: Cached completions, minimal plugins
 
+## Repos
+
+`./scripts/clone-repos.sh` clones your GitHub repos into
+`~/src/{org}/{repo}`, skipping ones already there. The list isn't in this
+public repo: it's `~/.config/dotfiles/repos.txt`, with a copy in 1Password
+("dotfiles repos"). After cloning something new, run
+`./scripts/clone-repos.sh --save` to update both.
+
+A `gitleaks` pre-commit hook (set up by `install.sh`) and a GitHub Action
+keep secrets out of this repo.
+
 ## Updating
 
 ```bash

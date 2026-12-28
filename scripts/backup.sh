@@ -80,11 +80,22 @@ BACKUP_HEALTHCHECK_URL="$(setting BACKUP_HEALTHCHECK_URL)"
 gateway_ip() { route -n get default 2>/dev/null | awk '/gateway:/ {print $2}'; }
 
 gateway_mac() {
-    local ip="$1"
-    # arp drops leading zeros (0:11:...); normalise to 00:11:...
-    arp -n "$ip" 2>/dev/null | awk '{print $4}' \
+    local ip="$1" mac
+    # configd's record of the router. macOS hides ARP entries from the
+    # scheduled job (Local Network privacy), so arp is only the fallback.
+    mac="$(primary_ipv4 | awk '$1 == "ARPResolvedHardwareAddress" {print $3}')"
+    [[ -n "$mac" ]] || mac="$(arp -n "$ip" 2>/dev/null | awk '{print $4}')"
+    # both can drop leading zeros (0:11:...); normalise to 00:11:...
+    echo "$mac" \
         | awk -F: 'NF == 6 { for (i = 1; i <= 6; i++) printf "%s%02s", (i > 1 ? ":" : ""), $i; print "" }' \
         | tr ' ' 0 | tr '[:upper:]' '[:lower:]'
+}
+
+primary_ipv4() {  # scutil's record of the primary network service
+    local service
+    service="$(echo "show State:/Network/Global/IPv4" | scutil | awk '/PrimaryService/ {print $3}')"
+    [[ -n "$service" ]] || return 0
+    echo "show State:/Network/Service/$service/IPv4" | scutil
 }
 
 in_list() {  # in_list <needle> <space-separated haystack>

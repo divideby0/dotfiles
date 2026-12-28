@@ -124,8 +124,6 @@ fi
 age-encrypt() { age -R "$HOME/.config/age/recipients.txt" "$@"; }
 age-decrypt() { age -d -i "$HOME/.config/age/se-identity.txt" "$@"; }
 
-# iTerm2 shell integration
-[[ -e "${HOME}/.iterm2_shell_integration.zsh" ]] && source "${HOME}/.iterm2_shell_integration.zsh"
 
 # =============================================================================
 # Aliases

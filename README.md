@@ -44,8 +44,9 @@ The bootstrap script will (after Xcode CLI tools and Rosetta):
 - **zsh** with Oh My Zsh
 - **Omarchy's look** layered on top (`shell/omarchy.zsh`): Starship prompt,
   completion menu, syntax highlighting, zoxide, fzf widgets, bat man pages
-- **iTerm2** "Omarchy Tokyo Night" profile (set it as default in
-  Settings > Profiles)
+- **Ghostty** and **Rex** in Omarchy Tokyo Night, JetBrains Mono 14, left
+  Option as Alt. Ghostty reads `config/ghostty/`; for Rex, turn on
+  Settings > General > Remote Control and run `./scripts/configure-rex.sh`
 - Completions for mise-managed tools, generated weekly in the background
   into `~/.cache/zsh/completions` (Homebrew tools ship their own)
 - Trimmed plugin set for performance
@@ -97,7 +98,7 @@ dotfiles/
 │   └── settings.json         # Shared Cursor/VSCode settings
 ├── config/
 │   ├── starship.toml         # Prompt (Omarchy's)
-│   ├── iterm2/               # Tokyo Night dynamic profile
+│   ├── ghostty/              # Config and Tokyo Night theme (also used by Rex)
 │   ├── age/recipients.txt    # Public keys for age/sops encryption
 │   ├── sops/sops.yaml.example  # .sops.yaml template for personal repos
 │   ├── gh/, zellij/, ccstatusline/

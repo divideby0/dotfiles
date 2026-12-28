@@ -210,13 +210,13 @@ link_editor_settings Cursor "/Applications/Cursor.app" "$HOME/Library/Applicatio
 link_editor_settings VSCode "/Applications/Visual Studio Code.app" "$HOME/Library/Application Support/Code/User"
 
 # =============================================================================
-# iTerm2: Omarchy's Tokyo Night colors as a dynamic profile
+# Ghostty: config and the Tokyo Night theme (Rex: scripts/configure-rex.sh)
 # =============================================================================
-if [[ "$(uname -s)" == "Darwin" ]]; then
-    info "Installing iTerm2 profile..."
-    link_file "$DOTFILES_DIR/config/iterm2/omarchy-tokyo-night.json" \
-        "$HOME/Library/Application Support/iTerm2/DynamicProfiles/omarchy-tokyo-night.json"
-fi
+info "Installing Ghostty config..."
+mkdir -p "$HOME/.config/ghostty/themes"
+link_file "$DOTFILES_DIR/config/ghostty/config" "$HOME/.config/ghostty/config"
+link_file "$DOTFILES_DIR/config/ghostty/themes/Omarchy Tokyo Night" \
+    "$HOME/.config/ghostty/themes/Omarchy Tokyo Night"
 
 # =============================================================================
 # Offsite backup (restic): launcher + hourly launchd job. See docs/backup.md.

@@ -212,7 +212,8 @@ if gui
   cask "google-chrome"
   cask "firefox"
   cask "brave-browser"
-  cask "iterm2"
+  cask "ghostty"                       # config in config/ghostty
+  # cask "iterm2"                     # Replaced: ghostty
   # cask "warp"
   cask "raycast"
   cask "vorssaint"                     # menu bar toolkit; its window layout replaces Rectangle
@@ -364,7 +365,7 @@ end
 if gui
   cask "font-meslo-for-powerline"
   cask "font-fira-code-nerd-font"
-  cask "font-jetbrains-mono-nerd-font"   # Omarchy's font; used by the iTerm2 profile
+  cask "font-jetbrains-mono-nerd-font"   # Omarchy's font; used by Ghostty and Rex
 end
 
 ###############################################################################

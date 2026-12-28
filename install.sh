@@ -238,46 +238,26 @@ link_file "$DOTFILES_DIR/config/ghostty/themes/Omarchy Tokyo Night" \
     "$HOME/.config/ghostty/themes/Omarchy Tokyo Night"
 
 # =============================================================================
-# Offsite backup (restic): launcher + hourly launchd job. See docs/backup.md.
+# Update Check: daily upgrade and CVE notifications (apps/update-check)
 # =============================================================================
 if [[ "$(uname -s)" == "Darwin" ]]; then
-    info "Installing backup job..."
-    launcher="$HOME/.local/libexec/dotfiles-backup"
-    launcher_src="$DOTFILES_DIR/scripts/backup-launcher.c"
-    mkdir -p "$(dirname "$launcher")" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
+    info "Installing Update Check..."
+    "$DOTFILES_DIR/scripts/install-update-check.sh" \
+        || warn "Update Check not installed; run: scripts/install-update-check.sh"
+fi
 
-    # Rebuild only when needed: a new binary loses its Full Disk Access grant
-    if [[ ! -x "$launcher" || "$launcher_src" -nt "$launcher" ]] \
-        || ! strings "$launcher" | grep -qxF "$DOTFILES_DIR/scripts/backup.sh"; then
-        if cc -O2 -o "$launcher" \
-            -DBACKUP_SCRIPT="\"$DOTFILES_DIR/scripts/backup.sh\"" "$launcher_src"; then
-            warn "Built $launcher: grant it Full Disk Access (docs/backup.md)"
-        else
-            warn "Could not build backup launcher (Xcode CLI tools missing?)"
-        fi
-    fi
-
-    # asimov: keep rebuildable dependency dirs out of Time Machine
-    if command -v asimov &>/dev/null \
-        && ! brew services list 2>/dev/null | grep -qE '^asimov +started'; then
-        brew services start asimov >/dev/null && success "Started asimov (daily)"
-    fi
-
-    plist="$HOME/Library/LaunchAgents/com.dotfiles.backup.plist"
-    sed "s#__HOME__#$HOME#g" "$DOTFILES_DIR/launchd/dotfiles-backup.plist" >"$plist.tmp"
-    if ! cmp -s "$plist.tmp" "$plist"; then
-        mv "$plist.tmp" "$plist"
-        launchctl bootout "gui/$(id -u)/com.dotfiles.backup" 2>/dev/null || true
+# =============================================================================
+# Offsite backup (restic): a root-owned copy + hourly launchd job. See
+# docs/backup.md.
+# =============================================================================
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    info "Checking the backup job..."
+    if "$DOTFILES_DIR/scripts/install-backup.sh" --check; then
+        success "Backup job is current"
+    elif sudo -n true 2>/dev/null || [[ -t 0 ]]; then
+        "$DOTFILES_DIR/scripts/install-backup.sh" || warn "Backup job not installed"
     else
-        rm -f "$plist.tmp"
-    fi
-
-    # Load only once configured, so a fresh Mac doesn't log failures hourly
-    if [[ -f "$HOME/.config/backup/backup.env" ]]; then
-        launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null || true
-        success "Backup job loaded (hourly)"
-    else
-        info "Backup job not loaded: create ~/.config/backup/backup.env (docs/backup.md)"
+        warn "Backup job needs sudo; run: $DOTFILES_DIR/scripts/install-backup.sh"
     fi
 fi
 

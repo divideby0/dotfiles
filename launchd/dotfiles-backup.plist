@@ -10,7 +10,7 @@
     <string>com.dotfiles.backup</string>
     <key>ProgramArguments</key>
     <array>
-        <string>__HOME__/.local/libexec/dotfiles-backup</string>
+        <string>/Library/dotfiles-backup/dotfiles-backup</string>
         <string>auto</string>
     </array>
     <key>StartInterval</key>

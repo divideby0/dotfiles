@@ -1,5 +1,5 @@
 /*
- * Launcher for scripts/backup.sh, run by launchd.
+ * Launcher for the backup script, run by launchd.
  *
  * macOS privacy (TCC) checks the "responsible" process: for a launchd job
  * that is the job's own executable. If launchd ran /bin/bash directly,
@@ -7,19 +7,24 @@
  * Instead launchd runs this small binary, which you grant Full Disk Access
  * once; it spawns (not execs) the script and waits, so restic inherits it.
  *
- * The script path is fixed at build time (install.sh) so the grant can't
- * be pointed at another script. Only auto|home|away are passed through.
+ * Whoever controls what runs here gets Full Disk Access, so:
+ *  - this binary, the script and its tools are root-owned
+ *    (scripts/install-backup.sh);
+ *  - the caller's environment is discarded;
+ *  - it is signed with the hardened runtime, which ignores DYLD_* injection;
+ *  - only auto|home|away are passed through.
  */
+#include <pwd.h>
 #include <spawn.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
+#include <unistd.h>
 
-#ifndef BACKUP_SCRIPT
-#error "build with -DBACKUP_SCRIPT=\"/path/to/backup.sh\""
+#ifndef BACKUP_DIR
+#define BACKUP_DIR "/Library/dotfiles-backup"
 #endif
-
-extern char **environ;
 
 int main(int argc, char *argv[]) {
     const char *mode = "auto";
@@ -31,9 +36,32 @@ int main(int argc, char *argv[]) {
         mode = argv[1];
     }
 
-    char *const args[] = {"/bin/bash", BACKUP_SCRIPT, (char *)mode, NULL};
+    struct passwd *pw = getpwuid(getuid());
+    if (!pw || getuid() == 0) {
+        fprintf(stderr, "backup-launcher: run as your own user\n");
+        return 1;
+    }
+
+    static char home[1100], user[300], logname[300], tmp[1100], tmpdir[1024];
+    snprintf(home, sizeof home, "HOME=%s", pw->pw_dir);
+    snprintf(user, sizeof user, "USER=%s", pw->pw_name);
+    snprintf(logname, sizeof logname, "LOGNAME=%s", pw->pw_name);
+    if (!confstr(_CS_DARWIN_USER_TEMP_DIR, tmpdir, sizeof tmpdir))
+        strcpy(tmpdir, "/tmp");
+    snprintf(tmp, sizeof tmp, "TMPDIR=%s", tmpdir);
+    char *const env[] = {home, user, logname, tmp, "LANG=en_US.UTF-8",
+                         "PATH=" BACKUP_DIR "/bin:/usr/bin:/bin:/usr/sbin:/sbin", NULL};
+
+    umask(077);
+    if (chdir("/")) {
+        perror("backup-launcher: chdir");
+        return 1;
+    }
+
+    /* -p: ignore BASH_ENV and exported functions */
+    char *const args[] = {"/bin/bash", "-p", BACKUP_DIR "/backup.sh", (char *)mode, NULL};
     pid_t pid;
-    int err = posix_spawn(&pid, "/bin/bash", NULL, NULL, args, environ);
+    int err = posix_spawn(&pid, "/bin/bash", NULL, NULL, args, env);
     if (err) {
         fprintf(stderr, "backup-launcher: spawn failed: %s\n", strerror(err));
         return 1;

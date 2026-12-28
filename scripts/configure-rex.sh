@@ -30,28 +30,36 @@ command -v rex >/dev/null || { echo "Rex not installed - skipping"; exit $((1 - 
 open -ga Rex 2>/dev/null
 
 error=""
+client=""
 # The theme import doubles as the test for whether Rex accepts actions
-try() {
-    local client
+connect() {
     client="$(rex client list 2>/dev/null | awk '/ app / {print $NF; exit}')"
     [[ -n "$client" ]] || { error="Rex isn't open"; return 1; }
-    error="$(rex -C "$client" "do" client.theme.import "path=$theme" 2>&1 >/dev/null)" || return 1
-    set_ "$client" client.setting.terminal.typography.font "value=JetBrainsMono Nerd Font" &&
-        set_ "$client" client.setting.terminal.typography.size value=14 &&
-        set_ "$client" client.setting.terminal.keyboard.option value=left_sends_alt &&
-        set_ "$client" client.setting.terminal.cursor.blink value=off
-}
-set_() { # client action key=value
-    error="$(rex -C "$1" "do" "${@:2}" 2>&1 >/dev/null)"
+    error="$(rex -C "$client" "do" client.theme.import "path=$theme" 2>&1 >/dev/null)"
 }
 
 sleep 2 # give a freshly opened Rex time to register
-until try; do
+until connect; do
     [[ "$once" == 1 && -t 0 ]] || skip "$error"
     echo "! $error"
     read -r -p "In Rex, turn on Settings → General → Remote Control. Enter to retry, s to skip: " answer || answer=s
     [[ "$answer" == [Ss]* ]] && skip "skipped"
 done
+
+# One rejected setting mustn't stop the others, and isn't a Remote Control problem
+failed=0
+set_() { # action key=value
+    error="$(rex -C "$client" "do" "$@" 2>&1 >/dev/null)" || { echo "! $error" >&2; failed=1; }
+}
+set_ client.setting.terminal.typography.font "value=JetBrainsMono Nerd Font"
+set_ client.setting.terminal.typography.size value=14
+set_ client.setting.terminal.keyboard.option value=left_sends_alt
+set_ client.setting.terminal.cursor.blink value=off
+if [[ "$failed" == 1 ]]; then
+    echo "! Some Rex settings weren't applied. A font installed while Rex was open" >&2
+    echo "  needs Rex quit and reopened; then run: $(cd "$(dirname "$0")" && pwd)/configure-rex.sh" >&2
+    exit $((1 - once))
+fi
 
 mkdir -p "$(dirname "$marker")" && touch "$marker"
 echo "✓ Rex configured"

@@ -37,6 +37,9 @@ Copy it before ticking, so the repo copy stays clean:
 
 ## 4. This Mac's keys and data
 
+- [ ] 1Password CLI: turn on Settings → Developer → Integrate with 1Password
+      CLI, then run `op vault list` from Terminal or Ghostty and click Allow.
+      From Rex it needs Full Disk Access for Rex Server, or it finds no account
 - [ ] `gh auth login`, and an SSH key (or the 1Password SSH agent)
 - [ ] Check your name and email in `~/.gitconfig.local`
 - [ ] age key: commit and push `config/age/recipients.txt`
@@ -84,13 +87,16 @@ many Macs, deactivate it on the old one.
 
 ## 8. macOS permissions
 
-System Settings → Privacy & Security. Each app asks on first launch.
+- [ ] Update Check: click Allow when it first asks to send notifications
+      (`open -n ~/Applications/Update\ Check.app --args --check` to run it now)
+      System Settings → Privacy & Security. Each app asks on first launch.
 
 - [ ] Accessibility: Raycast, Vorssaint, Bartender, Superwhisper, Paste
 - [ ] Screen Recording: CleanShot, Bartender, Zoom, OBS
 - [ ] Microphone and camera: Superwhisper, Zoom, OBS, Elgato
 - [ ] Full Disk Access: the backup launcher
-      (`~/.local/libexec/dotfiles-backup`)
+      (`/Library/dotfiles-backup/dotfiles-backup`), and none for Rex or
+      Ghostty once setup is done
 - [ ] System extensions: macFUSE, Elgato (macFUSE may also need a lower
       security policy set from Recovery)
 

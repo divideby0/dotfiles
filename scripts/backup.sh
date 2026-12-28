@@ -19,16 +19,26 @@
 
 set -euo pipefail
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PROFILES="$DOTFILES_DIR/config/restic/profiles.toml"
+# Two ways to run: the root-owned copy in /Library/dotfiles-backup (the
+# scheduled job; scripts/install-backup.sh), or this file from the repo (by
+# hand). The copy has a `repository` file beside it.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -f "$SCRIPT_DIR/repository" ]]; then
+    PROFILES="$SCRIPT_DIR/profiles.toml"
+    # Only root-owned binaries: this process has Full Disk Access
+    export PATH="$SCRIPT_DIR/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    # Pinned at install time, so changing the Keychain can't redirect backups
+    RESTIC_REPOSITORY="$(<"$SCRIPT_DIR/repository")"
+    export RESTIC_REPOSITORY
+else
+    PROFILES="$SCRIPT_DIR/../config/restic/profiles.toml"
+    export PATH="${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+fi
 SETTINGS="${BACKUP_SETTINGS:-$HOME/.config/backup/backup.env}"
 STATE_DIR="$HOME/.local/state/dotfiles-backup"
 INDEX_DIR="$HOME/.local/state/backup-index"
 KEYCHAIN_SERVICE="dotfiles-backup"
 HOTSPOT_GATEWAY="172.20.10.1"  # iPhone Personal Hotspot always uses this
-
-# launchd starts with a bare PATH; mise shims provide restic/resticprofile
-export PATH="${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') [backup] $*"; }
 
@@ -58,11 +68,13 @@ if [[ ! -f "$SETTINGS" ]]; then
     log "not configured: $SETTINGS missing (see docs/backup.md); skipping"
     exit 0
 fi
-# shellcheck source=/dev/null
-source "$SETTINGS"
-BACKUP_HOME_GATEWAY_MACS="${BACKUP_HOME_GATEWAY_MACS:-}"
-BACKUP_SKIP_GATEWAY_MACS="${BACKUP_SKIP_GATEWAY_MACS:-}"
-BACKUP_HEALTHCHECK_URL="${BACKUP_HEALTHCHECK_URL:-}"
+# Read as data, never sourced: this file is user-writable
+setting() {
+    sed -n "s/^$1=\"\{0,1\}\([^\"]*\)\"\{0,1\}[[:space:]]*$/\1/p" "$SETTINGS" | head -n 1
+}
+BACKUP_HOME_GATEWAY_MACS="$(setting BACKUP_HOME_GATEWAY_MACS)"
+BACKUP_SKIP_GATEWAY_MACS="$(setting BACKUP_SKIP_GATEWAY_MACS)"
+BACKUP_HEALTHCHECK_URL="$(setting BACKUP_HEALTHCHECK_URL)"
 
 # --- Where are we? -----------------------------------------------------------
 gateway_ip() { route -n get default 2>/dev/null | awk '/gateway:/ {print $2}'; }
@@ -110,7 +122,7 @@ load_credentials
 
 # --- Health check pings (optional; healthchecks.io or compatible) ------------
 ping_hc() {
-    [[ -n "$BACKUP_HEALTHCHECK_URL" ]] || return 0
+    [[ "$BACKUP_HEALTHCHECK_URL" == https://* ]] || return 0
     curl -fsS -m 10 --retry 3 -o /dev/null "$BACKUP_HEALTHCHECK_URL$1" || true
 }
 ping_hc /start
@@ -119,15 +131,22 @@ trap 'rc=$?; ping_hc "/$rc"; log "finished ($MODE) rc=$rc"' EXIT
 
 # --- Listings of folders excluded from the backup ----------------------------
 mkdir -p "$INDEX_DIR" "$STATE_DIR"
+# A symlink here would let another program aim our writes at protected files
+if [[ -L "$INDEX_DIR" || -L "$STATE_DIR" ]]; then
+    log "refusing: $INDEX_DIR or $STATE_DIR is a symlink"
+    exit 1
+fi
 TAB=$'\t'
 write_index() {  # write_index <dir> <name>
     [[ -d "$1" ]] || return 0
+    local tmp
+    tmp="$(mktemp "$INDEX_DIR/.$2.XXXXXX")"
     {
         printf 'size\tmodified\tpath\n'
         find "$1" -type f ! -name .DS_Store \
             -exec stat -f '%z%t%Sm%t%N' -t '%Y-%m-%d %H:%M' {} + 2>/dev/null \
             | sed "s#$TAB$1/#$TAB#" | sort -t "$TAB" -k3
-    } >"$INDEX_DIR/$2.tsv.tmp" && mv "$INDEX_DIR/$2.tsv.tmp" "$INDEX_DIR/$2.tsv"
+    } >"$tmp" && mv -f "$tmp" "$INDEX_DIR/$2.tsv"
 }
 write_index "$HOME/Downloads" downloads
 

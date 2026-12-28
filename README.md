@@ -184,6 +184,13 @@ Bootstrap asks for them once and keeps a copy in 1Password. After editing:
 `apply` only fills in unset values, so to change one that's already applied,
 edit the generated file.
 
+## Updates and CVEs
+
+`Update Check.app` (`apps/update-check`) runs daily. It notifies you about new
+high or critical CVEs straight away and about available upgrades weekly; click
+a notification for the report. It never upgrades anything. CVE scanning covers
+Homebrew formulae only.
+
 ## Repos
 
 `./scripts/clone-repos.sh` clones your GitHub repos into

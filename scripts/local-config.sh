@@ -38,6 +38,8 @@ get() { # key or section.key, from $2 (default: the config)
 
 current_name() { scutil --get LocalHostName 2>/dev/null || hostname -s; }
 document() { echo "dotfiles config $1"; }
+# With no account set up, op stops to ask whether to add one
+op_ready() { [[ -n "$(op account list 2>/dev/null </dev/null)" ]]; }
 
 # This Mac's existing value for a key, so a set-up Mac isn't asked again
 existing() {
@@ -98,7 +100,7 @@ ask_all() {
 init() {
     [[ -f "$CONFIG" ]] && return 0
     mkdir -p "$(dirname "$CONFIG")"
-    if command -v op >/dev/null && (umask 077 && op document get "$(document "$(current_name)")" "${op_args[@]}" >"$CONFIG" 2>/dev/null); then
+    if op_ready && (umask 077 && op document get "$(document "$(current_name)")" "${op_args[@]}" >"$CONFIG" 2>/dev/null); then
         echo "✓ Config restored from 1Password"
         return 0
     fi
@@ -147,7 +149,7 @@ save() {
     [[ -f "$CONFIG" ]] || { echo "No $CONFIG" >&2; return 1; }
     local doc
     doc="$(document "$(get machine_name)")"
-    if command -v op >/dev/null \
+    if op_ready \
         && { op document edit "$doc" "$CONFIG" "${op_args[@]}" >/dev/null 2>&1 \
             || op document create "$CONFIG" --title "$doc" "${op_args[@]}" >/dev/null 2>&1; }; then
         echo "✓ Stored in 1Password as \"$doc\""

@@ -19,6 +19,9 @@ OP_ACCOUNT="${REPOS_OP_ACCOUNT:-my.1password.com}"
 OP_VAULT="${REPOS_OP_VAULT:-Private}"
 op_args=(--account "$OP_ACCOUNT" --vault "$OP_VAULT")
 
+# With no account set up, op stops to ask whether to add one
+op_ready() { [[ -n "$(op account list 2>/dev/null </dev/null)" ]]; }
+
 # git@github.com:org/repo.git, https://github.com/org/repo -> org/repo
 slug() {
     local s="${1%/}"
@@ -52,7 +55,7 @@ save() {
     rm -f "$tmp"
     chmod 600 "$LIST"
     echo "Saved $(wc -l <"$LIST" | tr -d ' ') repos to $LIST"
-    if command -v op >/dev/null \
+    if op_ready \
         && { op document edit "$OP_DOC" "$LIST" "${op_args[@]}" >/dev/null 2>&1 \
             || op document create "$LIST" --title "$OP_DOC" "${op_args[@]}" >/dev/null; }; then
         echo "Stored in 1Password as \"$OP_DOC\""
@@ -62,7 +65,7 @@ save() {
 }
 
 fetch() {
-    command -v op >/dev/null || return 1
+    op_ready || return 1
     mkdir -p "$(dirname "$LIST")"
     (umask 077 && op document get "$OP_DOC" "${op_args[@]}" >"$LIST.tmp" 2>/dev/null) \
         && mv "$LIST.tmp" "$LIST" && return 0

@@ -6,3 +6,6 @@
 
 # Scratch directory for temporary files
 .scratch/
+
+# Machine-local working files (setup checklist, etc.)
+.local/

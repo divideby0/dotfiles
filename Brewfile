@@ -332,7 +332,7 @@ if gui
   cask "android-file-transfer"
   cask "transmit"
   # cask "secure-pipes"         # Removed: deprecated in homebrew (2026-09-01)
-  cask "vnc-viewer"
+  cask "realvnc-connect-viewer"
 end
 
 ###############################################################################

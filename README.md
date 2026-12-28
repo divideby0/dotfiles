@@ -170,6 +170,11 @@ Remove a lost Mac the same way: delete its key, then re-encrypt.
 - **Secrets in `.local` files**: Never tracked in git
 - **Fast startup**: Cached completions, minimal plugins
 
+## After bootstrap
+
+[docs/post-bootstrap.md](docs/post-bootstrap.md) is the checklist of manual
+steps: sign-ins, license keys, permissions and vendor downloads.
+
 ## Repos
 
 `./scripts/clone-repos.sh` clones your GitHub repos into

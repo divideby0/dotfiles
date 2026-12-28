@@ -310,7 +310,7 @@ end
 # Casks - Creative                                            [creative]
 ###############################################################################
 if creative
-  # cask "adobe-creative-cloud"
+  cask "adobe-creative-cloud"
   # cask "figma"
   # cask "sketch"
   cask "blender"

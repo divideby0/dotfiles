@@ -98,14 +98,16 @@ ask_all() {
 }
 
 init() {
-    [[ -f "$CONFIG" ]] && return 0
+    [[ -s "$CONFIG" ]] && return 0
     mkdir -p "$(dirname "$CONFIG")"
-    if op_ready && (umask 077 && op document get "$(document "$(current_name)")" "${op_args[@]}" >"$CONFIG" 2>/dev/null); then
+    if op_ready && (umask 077 && op document get "$(document "$(current_name)")" "${op_args[@]}" >"$CONFIG.tmp" 2>/dev/null) \
+        && [[ -s "$CONFIG.tmp" ]]; then
+        command mv -f "$CONFIG.tmp" "$CONFIG"
         echo "✓ Config restored from 1Password"
         return 0
     fi
+    rm -f "$CONFIG.tmp"
     if [[ ! -t 0 ]]; then
-        rm -f "$CONFIG"
         echo "! No .local/config.yaml (run scripts/local-config.sh init)" >&2
         return 0
     fi

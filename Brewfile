@@ -153,7 +153,7 @@ brew "libpq"                          # psql/pg_dump; keg-only, PATH set in cust
 # brew "runpod/runpodctl/runpodctl"
 # cloud-sql-proxy: via gcloud component, not brew
 #   gcloud components install cloud-sql-proxy
-# brew "vercel-cli"
+cask "vercel"                          # Vercel CLI (moved from a formula to a cask)
 
 ###############################################################################
 # Kubernetes (tools not in mise)
@@ -251,6 +251,7 @@ end
 if ai
   cask "claude"
   cask "chatgpt"
+  cask "grok-build-app"
   cask "t3-code"                      # T3 Code desktop; drives unicorn's T3 server over the tailnet.
                                       # Telemetry off: shell/zshenv + scripts/install-t3code-policy.sh
   cask "superwhisper"                 # dictation
@@ -259,6 +260,7 @@ if ai
   cask "notion"
   # cask "grammarly-desktop"
   cask "superhuman"
+  cask "fellow"                       # meeting agendas and notes
   # cask "clickup"
   cask "miro"
 end

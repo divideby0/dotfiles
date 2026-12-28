@@ -1,0 +1,44 @@
+# restic exclude patterns ($HOME is expanded by restic).
+# Rule of thumb: exclude what dotfiles, package managers or a sync
+# service can rebuild. Time Machine (local) still has everything.
+
+# --- Rebuildable project dependencies (any depth) ---
+node_modules
+.venv
+__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.next
+.nuxt
+.turbo
+.parcel-cache
+.svelte-kit
+.terraform
+.gradle
+
+# --- Caches and tool installs (mise, package managers) ---
+$HOME/.cache
+$HOME/.local/share/mise
+$HOME/.npm
+$HOME/.bun/install/cache
+$HOME/.cargo/registry
+$HOME/.rustup
+$HOME/go/pkg/mod
+$HOME/.m2/repository
+$HOME/.gradle
+$HOME/.cocoapods
+$HOME/.Trash
+$HOME/Library/Caches
+$HOME/Library/Logs
+$HOME/Library/Developer/CoreSimulator
+$HOME/Library/Developer/Xcode/DerivedData
+$HOME/Library/Containers/*/Data/Library/Caches
+$HOME/Library/Containers/com.docker.docker
+
+# --- Already in a cloud; reading evicted files would download them ---
+$HOME/Library/Mobile Documents
+$HOME/Library/CloudStorage
+
+# --- Indexed instead of stored (see scripts/backup.sh) ---
+$HOME/Downloads

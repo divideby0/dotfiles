@@ -229,4 +229,11 @@
   "terminal.integrated.initialHint": false,
   "security.workspace.trust.untrustedFiles": "open",
   "workbench.colorTheme": "Monokai Night",
+  "workbench.editorAssociations": {
+    "*.copilotmd": "vscode.markdown.preview.editor",
+    "*.parquet": "duckdb.dataFileViewer",
+    "*.csv": "duckdb.dataFileViewer",
+    "*.tsv": "duckdb.dataFileViewer",
+    "*.xlsx": "duckdb.dataFileViewer"
+  },
 }

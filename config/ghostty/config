@@ -1,0 +1,20 @@
+# Ghostty, linked to ~/.config/ghostty/config by install.sh.
+# Ported from the old iTerm2 "Omarchy Tokyo Night" profile.
+theme = Omarchy Tokyo Night
+font-family = JetBrainsMono Nerd Font
+font-size = 14
+
+cursor-style = block
+cursor-style-blink = false
+shell-integration-features = no-cursor,ssh-env,ssh-terminfo
+
+# Left Option is Alt (tmux/readline M- bindings); right Option types symbols.
+macos-option-as-alt = left
+
+# New windows and tabs start in the home folder.
+working-directory = home
+window-inherit-working-directory = false
+tab-inherit-working-directory = false
+
+# Flag a bell without playing a sound.
+bell-features = no-system,no-audio,attention,title

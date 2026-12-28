@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Install mise and all tools from .tool-versions
+# Install mise and the global tools in mise/config.toml
 #
 
 set -e

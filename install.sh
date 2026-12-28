@@ -113,12 +113,29 @@ link_file "$DOTFILES_DIR/config/starship.toml" "$HOME/.config/starship.toml"
 mkdir -p "$HOME/.config/gh"
 link_file "$DOTFILES_DIR/config/gh/config.yml" "$HOME/.config/gh/config.yml"
 
+# tmux (Omarchy's config, adjusted for macOS)
+link_file "$DOTFILES_DIR/config/tmux/tmux.conf" "$HOME/.config/tmux/tmux.conf"
+
+# GnuPG keyservers; ~/.gnupg must stay private or gpg warns
+mkdir -p "$HOME/.gnupg" && chmod 700 "$HOME/.gnupg"
+link_file "$DOTFILES_DIR/config/gnupg/dirmngr.conf" "$HOME/.gnupg/dirmngr.conf"
+
 # zellij (terminal multiplexer)
 mkdir -p "$HOME/.config/zellij"
 link_file "$DOTFILES_DIR/config/zellij/config.kdl" "$HOME/.config/zellij/config.kdl"
 link_file "$DOTFILES_DIR/config/zellij/plugins" "$HOME/.config/zellij/plugins"
 link_file "$DOTFILES_DIR/config/zellij/scripts" "$HOME/.config/zellij/scripts"
 link_file "$DOTFILES_DIR/config/zellij/layouts" "$HOME/.config/zellij/layouts"
+
+# age: the shared recipients list (public keys). Each Mac's own identity,
+# ~/.config/age/se-identity.txt, is made on that Mac and never linked.
+mkdir -p "$HOME/.config/age" && chmod 700 "$HOME/.config/age"
+link_file "$DOTFILES_DIR/config/age/recipients.txt" "$HOME/.config/age/recipients.txt"
+
+# Secret scan before each commit (this repo is public)
+if git -C "$DOTFILES_DIR" rev-parse --git-dir >/dev/null 2>&1; then
+    git -C "$DOTFILES_DIR" config core.hooksPath .githooks
+fi
 
 # =============================================================================
 # Oh My Zsh custom plugins
@@ -149,7 +166,13 @@ if [[ -f "$OMARCHY_ZSH" ]]; then
     link_file "$DOTFILES_DIR/mise/config.toml" "$HOME/.config/mise/conf.d/dotfiles.toml"
 else
     link_file "$DOTFILES_DIR/mise/config.toml" "$HOME/.config/mise/config.toml"
-    link_file "$DOTFILES_DIR/mise/tool-versions" "$HOME/.tool-versions"
+fi
+# config.toml is the only source of pins. A ~/.tool-versions linked here by
+# an older run is a config file in $HOME, so for every directory under $HOME
+# its (older) pins took precedence over the global config.toml.
+if [[ -L "$HOME/.tool-versions" ]] && [[ "$(readlink "$HOME/.tool-versions")" == "$DOTFILES_DIR"/* ]]; then
+    rm "$HOME/.tool-versions"
+    success "Removed old ~/.tool-versions link (config.toml holds the pins)"
 fi
 
 # =============================================================================
@@ -160,7 +183,7 @@ info "Installing miscellaneous configuration..."
 link_file "$DOTFILES_DIR/misc/screenrc" "$HOME/.screenrc"
 
 # =============================================================================
-# Claude Code configuration (CLAUDE.md only - settings handled by install-standalone.sh)
+# Claude Code configuration (CLAUDE.md only - settings handled by install-claude-code.sh)
 # =============================================================================
 info "Installing Claude Code configuration..."
 
@@ -172,20 +195,71 @@ link_file "$DOTFILES_DIR/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 # =============================================================================
 info "Installing editor configuration..."
 
-# Cursor
-CURSOR_USER_DIR="$HOME/Library/Application Support/Cursor/User"
-if [[ -d "$CURSOR_USER_DIR" ]]; then
-    link_file "$DOTFILES_DIR/editors/settings.json" "$CURSOR_USER_DIR/settings.json"
-else
-    warn "Cursor not found at $CURSOR_USER_DIR"
-fi
+# Cursor and VSCode share the same settings. An editor only creates its User
+# dir on first launch, so key off the installed app as well: right after
+# bootstrap installs the casks, neither has been opened yet.
+link_editor_settings() {
+    local name="$1" app="$2" user_dir="$3"
+    if [[ -d "$user_dir" ]] || [[ -d "$app" ]]; then
+        link_file "$DOTFILES_DIR/editors/settings.json" "$user_dir/settings.json"
+    else
+        warn "$name not installed - skipping its settings"
+    fi
+}
+link_editor_settings Cursor "/Applications/Cursor.app" "$HOME/Library/Application Support/Cursor/User"
+link_editor_settings VSCode "/Applications/Visual Studio Code.app" "$HOME/Library/Application Support/Code/User"
 
-# VSCode (shares same settings)
-VSCODE_USER_DIR="$HOME/Library/Application Support/Code/User"
-if [[ -d "$VSCODE_USER_DIR" ]]; then
-    link_file "$DOTFILES_DIR/editors/settings.json" "$VSCODE_USER_DIR/settings.json"
-else
-    warn "VSCode not found at $VSCODE_USER_DIR"
+# =============================================================================
+# Ghostty: config and the Tokyo Night theme (Rex: scripts/configure-rex.sh)
+# =============================================================================
+info "Installing Ghostty config..."
+mkdir -p "$HOME/.config/ghostty/themes"
+link_file "$DOTFILES_DIR/config/ghostty/config" "$HOME/.config/ghostty/config"
+link_file "$DOTFILES_DIR/config/ghostty/themes/Omarchy Tokyo Night" \
+    "$HOME/.config/ghostty/themes/Omarchy Tokyo Night"
+
+# =============================================================================
+# Offsite backup (restic): launcher + hourly launchd job. See docs/backup.md.
+# =============================================================================
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    info "Installing backup job..."
+    launcher="$HOME/.local/libexec/dotfiles-backup"
+    launcher_src="$DOTFILES_DIR/scripts/backup-launcher.c"
+    mkdir -p "$(dirname "$launcher")" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
+
+    # Rebuild only when needed: a new binary loses its Full Disk Access grant
+    if [[ ! -x "$launcher" || "$launcher_src" -nt "$launcher" ]] \
+        || ! strings "$launcher" | grep -qxF "$DOTFILES_DIR/scripts/backup.sh"; then
+        if cc -O2 -o "$launcher" \
+            -DBACKUP_SCRIPT="\"$DOTFILES_DIR/scripts/backup.sh\"" "$launcher_src"; then
+            warn "Built $launcher: grant it Full Disk Access (docs/backup.md)"
+        else
+            warn "Could not build backup launcher (Xcode CLI tools missing?)"
+        fi
+    fi
+
+    # asimov: keep rebuildable dependency dirs out of Time Machine
+    if command -v asimov &>/dev/null \
+        && ! brew services list 2>/dev/null | grep -qE '^asimov +started'; then
+        brew services start asimov >/dev/null && success "Started asimov (daily)"
+    fi
+
+    plist="$HOME/Library/LaunchAgents/com.dotfiles.backup.plist"
+    sed "s#__HOME__#$HOME#g" "$DOTFILES_DIR/launchd/dotfiles-backup.plist" >"$plist.tmp"
+    if ! cmp -s "$plist.tmp" "$plist"; then
+        mv "$plist.tmp" "$plist"
+        launchctl bootout "gui/$(id -u)/com.dotfiles.backup" 2>/dev/null || true
+    else
+        rm -f "$plist.tmp"
+    fi
+
+    # Load only once configured, so a fresh Mac doesn't log failures hourly
+    if [[ -f "$HOME/.config/backup/backup.env" ]]; then
+        launchctl bootstrap "gui/$(id -u)" "$plist" 2>/dev/null || true
+        success "Backup job loaded (hourly)"
+    else
+        info "Backup job not loaded: create ~/.config/backup/backup.env (docs/backup.md)"
+    fi
 fi
 
 # =============================================================================

@@ -37,6 +37,9 @@ Copy it before ticking, so the repo copy stays clean:
 
 ## 4. This Mac's keys and data
 
+- [ ] 1Password CLI: turn on Settings → Developer → Integrate with 1Password
+      CLI, then run `op vault list` from Terminal or Ghostty and click Allow.
+      From Rex it needs Full Disk Access for Rex Server, or it finds no account
 - [ ] `gh auth login`, and an SSH key (or the 1Password SSH agent)
 - [ ] Check your name and email in `~/.gitconfig.local`
 - [ ] age key: commit and push `config/age/recipients.txt`

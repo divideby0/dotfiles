@@ -45,8 +45,9 @@ The bootstrap script will (after Xcode CLI tools and Rosetta):
 - **Omarchy's look** layered on top (`shell/omarchy.zsh`): Starship prompt,
   completion menu, syntax highlighting, zoxide, fzf widgets, bat man pages
 - **Ghostty** and **Rex** in Omarchy Tokyo Night, JetBrains Mono 14, left
-  Option as Alt. Ghostty reads `config/ghostty/`; for Rex, turn on
-  Settings > General > Remote Control and run `./scripts/configure-rex.sh`
+  Option as Alt. Ghostty reads `config/ghostty/`; bootstrap configures Rex,
+  asking you to turn on Settings > General > Remote Control (or run
+  `./scripts/configure-rex.sh` later)
 - Completions for mise-managed tools, generated weekly in the background
   into `~/.cache/zsh/completions` (Homebrew tools ship their own)
 - Trimmed plugin set for performance

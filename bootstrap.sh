@@ -193,6 +193,14 @@ else
 fi
 echo ""
 
+# Last, because it may wait for a switch you flip in Rex: everything else is
+# already done by now, and skipping it just prints how to finish later.
+if [[ "$OS" == "macos" ]]; then
+    "$DOTFILES_DIR/scripts/configure-rex.sh" --once \
+        || warn "Rex not configured: run scripts/configure-rex.sh"
+    echo ""
+fi
+
 # =============================================================================
 # Post-install
 # =============================================================================

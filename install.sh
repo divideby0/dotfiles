@@ -238,6 +238,15 @@ link_file "$DOTFILES_DIR/config/ghostty/themes/Omarchy Tokyo Night" \
     "$HOME/.config/ghostty/themes/Omarchy Tokyo Night"
 
 # =============================================================================
+# Update Check: daily upgrade and CVE notifications (apps/update-check)
+# =============================================================================
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    info "Installing Update Check..."
+    "$DOTFILES_DIR/scripts/install-update-check.sh" \
+        || warn "Update Check not installed; run: scripts/install-update-check.sh"
+fi
+
+# =============================================================================
 # Offsite backup (restic): launcher + hourly launchd job. See docs/backup.md.
 # =============================================================================
 if [[ "$(uname -s)" == "Darwin" ]]; then

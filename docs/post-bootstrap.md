@@ -84,7 +84,9 @@ many Macs, deactivate it on the old one.
 
 ## 8. macOS permissions
 
-System Settings → Privacy & Security. Each app asks on first launch.
+- [ ] Update Check: click Allow when it first asks to send notifications
+      (`open -n ~/Applications/Update\ Check.app --args --check` to run it now)
+      System Settings → Privacy & Security. Each app asks on first launch.
 
 - [ ] Accessibility: Raycast, Vorssaint, Bartender, Superwhisper, Paste
 - [ ] Screen Recording: CleanShot, Bartender, Zoom, OBS

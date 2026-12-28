@@ -54,6 +54,8 @@ Copy it before ticking, so the repo copy stays clean:
 - [ ] Native Access, if you still use Komplete 10: download it from
       Native Instruments, sign in, install
 - [ ] Pen: download from pencil.dev (no Homebrew cask)
+- [ ] ExpressVPN: download from expressvpn.com and approve its helper (the
+      Homebrew cask fails to install)
 
 ## 6. License keys and activation
 

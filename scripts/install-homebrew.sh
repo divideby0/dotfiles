@@ -43,6 +43,10 @@ grep -E '^[[:space:]]*tap "' "$DOTFILES_DIR/Brewfile" \
 # (personal|work|server); see the Brewfile header for group overrides.
 # e.g. HOMEBREW_PROFILE=work ./bootstrap.sh
 echo "Installing from Brewfile (profile: ${HOMEBREW_PROFILE:-personal})..."
-brew bundle --file="$DOTFILES_DIR/Brewfile"
-
-echo "✓ Homebrew setup complete"
+# One cask that won't install mustn't stop the rest of the setup
+if brew bundle --file="$DOTFILES_DIR/Brewfile"; then
+    echo "✓ Homebrew setup complete"
+else
+    echo "! Some packages failed to install (see above). Continuing; to retry:" >&2
+    echo "  brew bundle --file=$DOTFILES_DIR/Brewfile" >&2
+fi

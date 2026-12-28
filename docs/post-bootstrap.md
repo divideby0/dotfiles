@@ -11,8 +11,28 @@ Copy it before ticking, so the repo copy stays clean:
 - [ ] 1Password: sign in to each account; turn on Settings → Developer →
       Integrate with 1Password CLI
 - [ ] Apple: sign in to the App Store app; turn on FileVault
-- [ ] Tailscale: sign in and approve its system extension
+- [ ] Tailscale (section 2)
 - [ ] Chrome: sign in to sync; set as default browser
+
+## 2. Tailscale
+
+- [ ] In the [admin console](https://login.tailscale.com/admin/machines),
+      remove this Mac's old entry, if any, so it can reuse its name
+- [ ] Open Tailscale, approve the system extension and VPN configuration,
+      and sign in
+- [ ] In its settings: launch at login, use Tailscale DNS, accept subnet
+      routes, no exit node; install the CLI integration
+- [ ] In the admin console: check the machine name, and disable key expiry
+      if you want it to stay connected
+- [ ] Add this Mac's SSH key to the machines you connect to, then check
+      `tailscale ping <host>` and `ssh <host>`
+
+## 3. Coding agents
+
+- [ ] Claude Code: run `claude`, then `/login`; re-authorise its
+      connectors with `/mcp`
+- [ ] Codex: `codex login`
+- [ ] Antigravity: run `agy` and sign in with Google
 
 ## 2. This Mac's keys and data
 
@@ -53,7 +73,7 @@ many Macs, deactivate it on the old one.
 
 ## 5. Sign-ins
 
-- [ ] Claude (desktop and `claude`), ChatGPT, Grok, T3 Code
+- [ ] Claude and ChatGPT desktop apps, Grok, T3 Code
 - [ ] Slack, Zoom, Discord, WhatsApp (pair from phone)
 - [ ] Superhuman, Notion, Fellow, Miro
 - [ ] Google Drive, Spotify, Keybase, Docker Desktop, ngrok, Descript

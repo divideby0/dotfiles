@@ -25,6 +25,8 @@ minimum_release_age = "7d"
 age = "1"  # file encryption; also a sops backend
 age-plugin-se = "0.3"  # age keys in the Secure Enclave (Touch ID)
 agent-browser = "0.45"  # after install, run `agent-browser install` once for its browser
+agy = "1"  # Google Antigravity CLI
+codex = "0"  # OpenAI Codex CLI
 argo = "4"
 aws-iam-authenticator = "0"
 awscli = { version = "2", symlink_bins = "true" }

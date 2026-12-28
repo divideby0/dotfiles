@@ -132,6 +132,11 @@ link_file "$DOTFILES_DIR/config/zellij/layouts" "$HOME/.config/zellij/layouts"
 mkdir -p "$HOME/.config/age" && chmod 700 "$HOME/.config/age"
 link_file "$DOTFILES_DIR/config/age/recipients.txt" "$HOME/.config/age/recipients.txt"
 
+# Secret scan before each commit (this repo is public)
+if git -C "$DOTFILES_DIR" rev-parse --git-dir >/dev/null 2>&1; then
+    git -C "$DOTFILES_DIR" config core.hooksPath .githooks
+fi
+
 # =============================================================================
 # Oh My Zsh custom plugins
 # =============================================================================

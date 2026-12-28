@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# This repo is public: refuse commits that contain secrets.
+if command -v gitleaks >/dev/null; then
+    exec gitleaks git --pre-commit --staged --redact --no-banner
+fi
+echo "pre-commit: gitleaks not found, skipping secret scan (mise install)" >&2

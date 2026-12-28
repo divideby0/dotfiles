@@ -33,11 +33,12 @@ Copy it before ticking, so the repo copy stays clean:
       connectors with `/mcp`
 - [ ] Codex: `codex login`
 - [ ] Antigravity: run `agy` and sign in with Google
+- [ ] pi: run `pi`, then `/login`
 
 ## 4. This Mac's keys and data
 
 - [ ] `gh auth login`, and an SSH key (or the 1Password SSH agent)
-- [ ] `~/.gitconfig.local` with your name and email
+- [ ] Check your name and email in `~/.gitconfig.local`
 - [ ] age key: commit and push `config/age/recipients.txt`
 - [ ] Backups to B2 and Time Machine ([backup.md](backup.md)); check the
       first backup finishes

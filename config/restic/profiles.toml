@@ -1,0 +1,42 @@
+# resticprofile configuration: offsite backup of $HOME to B2 (S3 API).
+# Run through scripts/backup.sh, which picks `home` or `away` from the
+# network and loads credentials from the Keychain. See docs/backup.md.
+#
+# Credentials never live here. backup.sh exports:
+#   RESTIC_REPOSITORY          e.g. s3:s3.us-west-004.backblazeb2.com/<bucket>/<host>
+#   RESTIC_PASSWORD_COMMAND    reads the repo password from the Keychain
+#   AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY   B2 application key
+
+version = "1"
+
+[global]
+  priority = "background"   # nice + low-priority IO
+  prevent-sleep = true      # caffeinate while a backup runs
+
+[base]
+  [base.backup]
+    source = ["{{ .Env.HOME }}"]
+    exclude-file = ["{{ .ConfigDir }}/excludes.txt"]
+    exclude-caches = true   # skips dirs with CACHEDIR.TAG (e.g. cargo's target/)
+    one-file-system = true
+    tag = ["auto"]
+
+  [base.forget]
+    tag = ["auto"]
+    keep-hourly = 48
+    keep-daily = 30
+    keep-weekly = 8
+    keep-monthly = 12
+    prune = true
+
+# At home: everything, full speed
+[home]
+  inherit = "base"
+
+# Away (hotel, cafe): skip big files and throttle; they go up at home
+[away]
+  inherit = "base"
+  limit-upload = 2000       # KiB/s
+
+  [away.backup]
+    exclude-larger-than = "100M"

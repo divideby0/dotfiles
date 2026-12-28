@@ -130,22 +130,33 @@ Optional but recommended: create a free check at
 and put its URL in `BACKUP_HEALTHCHECK_URL`. You get an email when
 backups fail or stop. Expect one after a few days with the lid closed.
 
-### 6. Full Disk Access
-
-restic needs it to read protected folders (Mail, Messages, Safari,
-Desktop, Documents). Grant it to the backup launcher, not to bash:
-
-System Settings → Privacy & Security → Full Disk Access → **+** →
-⌘⇧G → `~/.local/libexec/dotfiles-backup`.
-
-The launcher is rebuilt by `install.sh` only when its source or the
-repo path changes; a rebuilt binary needs the grant again (`install.sh`
-warns when that happens).
-
-### 7. Load the job and run the first backup
+### 6. Install the job and grant Full Disk Access
 
 ```sh
-./install.sh                                        # loads the job
+scripts/install-backup.sh   # asks for sudo
+```
+
+restic needs Full Disk Access to read protected folders (Mail, Messages,
+Safari, Desktop, Documents). Grant it to the backup launcher, not to bash:
+
+System Settings → Privacy & Security → Full Disk Access → **+** →
+⌘⇧G → `/Library/dotfiles-backup/dotfiles-backup`.
+
+**Why it lives in `/Library`.** Whatever the launcher runs gets Full Disk
+Access, so the launcher, backup script, restic config, `restic`,
+`resticprofile` and the bucket address are all root-owned copies. The
+launcher discards its caller's environment and is signed with the hardened
+runtime, and `backup.env` is read as data. After changing the script,
+restic config, restic's version or the bucket, run
+`scripts/install-backup.sh` again (`install.sh` tells you when the copies
+are out of date). A changed launcher needs the grant again.
+
+This doesn't protect the backups already in B2: programs running as you
+may be able to read the Keychain items.
+
+### 7. Run the first backup
+
+```sh
 launchctl kickstart -p gui/$(id -u)/com.dotfiles.backup   # run now
 tail -f ~/Library/Logs/dotfiles-backup.log
 ```

@@ -95,7 +95,8 @@ many Macs, deactivate it on the old one.
 - [ ] Screen Recording: CleanShot, Bartender, Zoom, OBS
 - [ ] Microphone and camera: Superwhisper, Zoom, OBS, Elgato
 - [ ] Full Disk Access: the backup launcher
-      (`~/.local/libexec/dotfiles-backup`)
+      (`/Library/dotfiles-backup/dotfiles-backup`), and none for Rex or
+      Ghostty once setup is done
 - [ ] System extensions: macFUSE, Elgato (macFUSE may also need a lower
       security policy set from Recovery)
 

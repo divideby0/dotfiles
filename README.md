@@ -175,6 +175,15 @@ Remove a lost Mac the same way: delete its key, then re-encrypt.
 [docs/post-bootstrap.md](docs/post-bootstrap.md) is the checklist of manual
 steps: sign-ins, license keys, permissions and vendor downloads.
 
+## Per-machine settings
+
+`.local/config.yaml` (git-ignored; see `config/config.example.yaml`) holds
+this Mac's name, Homebrew profile, git identity and backup settings.
+Bootstrap asks for them once and keeps a copy in 1Password. After editing:
+`./scripts/local-config.sh apply && ./scripts/local-config.sh save`.
+`apply` only fills in unset values, so to change one that's already applied,
+edit the generated file.
+
 ## Repos
 
 `./scripts/clone-repos.sh` clones your GitHub repos into

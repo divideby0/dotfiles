@@ -1,0 +1,14 @@
+# Per-machine settings. Copied to .local/config.yaml (git-ignored) and filled
+# in by scripts/local-config.sh. No secrets: keys and passwords stay in the
+# Keychain and 1Password. Keep it two levels deep, one "key: value" per line.
+machine_name: my-mac
+homebrew_profile: personal # personal | work | server
+git:
+  name: ""
+  email: ""
+backup:
+  b2_bucket: ""
+  b2_endpoint: s3.us-west-004.backblazeb2.com
+  home_gateway_mac: "" # router MAC of the network where full backups run
+  healthcheck_url: ""
+nas_host: ""

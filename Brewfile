@@ -285,7 +285,7 @@ if cloud
   cask "google-drive"
   cask "gcloud-cli"  # Keep in brew (mise version needs sudo)
   cask "tailscale-app"                # standalone Tailscale; sign-in and extension approval are manual
-  cask "expressvpn"
+  # cask "expressvpn"                 # Manual: its installer fails under brew
   cask "viscosity"
   cask "pritunl"
 end
@@ -332,7 +332,7 @@ if gui
   cask "android-file-transfer"
   cask "transmit"
   # cask "secure-pipes"         # Removed: deprecated in homebrew (2026-09-01)
-  cask "vnc-viewer"
+  cask "realvnc-connect-viewer"
 end
 
 ###############################################################################

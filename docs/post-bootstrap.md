@@ -4,7 +4,7 @@ The things `bootstrap.sh` can't do: sign-ins, license keys, permissions
 and downloads from vendors. Keys themselves live in 1Password, never here.
 
 Copy it before ticking, so the repo copy stays clean:
-`cp docs/post-bootstrap.md ~/Desktop/setup-checklist.md`
+`mkdir -p .local && cp -n docs/post-bootstrap.md .local/setup-checklist.md`
 
 ## 1. First (other steps depend on these)
 
@@ -54,6 +54,8 @@ Copy it before ticking, so the repo copy stays clean:
 - [ ] Native Access, if you still use Komplete 10: download it from
       Native Instruments, sign in, install
 - [ ] Pen: download from pencil.dev (no Homebrew cask)
+- [ ] ExpressVPN: download from expressvpn.com and approve its helper (the
+      Homebrew cask fails to install)
 
 ## 6. License keys and activation
 

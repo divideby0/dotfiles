@@ -78,6 +78,14 @@ fi
 # =============================================================================
 chmod +x "$DOTFILES_DIR/scripts/"*.sh 2>/dev/null || true
 chmod +x "$DOTFILES_DIR/scripts/lib/"*.sh 2>/dev/null || true
+
+# Per-machine settings (.local/config.yaml). Asked first, so the questions
+# don't come up halfway through; applied near the end.
+if [[ "$OS" == "macos" ]]; then
+    "$DOTFILES_DIR/scripts/local-config.sh" init
+    profile="$("$DOTFILES_DIR/scripts/local-config.sh" get homebrew_profile)"
+    export HOMEBREW_PROFILE="${HOMEBREW_PROFILE:-${profile:-personal}}"
+fi
 chmod +x "$DOTFILES_DIR/install.sh"
 
 # =============================================================================
@@ -193,6 +201,12 @@ else
 fi
 echo ""
 
+if [[ "$OS" == "macos" ]]; then
+    "$DOTFILES_DIR/scripts/local-config.sh" apply || warn "Local settings not applied"
+    "$DOTFILES_DIR/scripts/local-config.sh" save || true
+    echo ""
+fi
+
 # Last, because it may wait for a switch you flip in Rex: everything else is
 # already done by now, and skipping it just prints how to finish later.
 if [[ "$OS" == "macos" ]]; then
@@ -212,10 +226,7 @@ echo "=========================================="
 echo ""
 info "Next steps:"
 echo "  1. Restart your terminal (or run: exec zsh)"
-echo "  2. Create ~/.gitconfig.local with your user info:"
-echo "       [user]"
-echo "           name = Your Name"
-echo "           email = your@email.com"
+echo "  2. Check .local/config.yaml (git name/email and other per-Mac values)"
 echo "  3. Create ~/.zshrc.local for machine-specific settings"
 echo "  4. Work through docs/post-bootstrap.md (licenses, sign-ins, permissions)"
 echo ""
